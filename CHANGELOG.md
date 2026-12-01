@@ -4,6 +4,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling.
 - Linked the team’s theory questions to dedicated issues for the unitarity shot budget (#7) and auxiliary-record efficiency (#8). Issues #2–#4 now carry the time estimates and expected results from `TEAM.md`.
 - The lead figure now shows signed Y and transverse contrast by frame and after pooling. Conditional Y is the primary statistic; the X comparison remains a refocusing control.
 - Added experimental parameter flags, a scan that follows the selected interrogation time, and branch counts and Y uncertainty in the parameter record.
