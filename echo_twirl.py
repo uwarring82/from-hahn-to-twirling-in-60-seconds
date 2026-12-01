@@ -170,7 +170,7 @@ def conditional_y(offset, p=DEFAULT):
     pi, px = np.clip((np.array([i[1], x[1]]) + 1) / 2, 0, 1)
     n_i = p.shots // 2
     n_x = p.shots - n_i
-    return float(px - pi), float(np.sqrt(pi * (1 - pi) / n_i + px * (1 - px) / n_x))
+    return float(pi - px), float(np.sqrt(pi * (1 - pi) / n_i + px * (1 - px) / n_x))
 
 
 def check_ideal_limit(p=DEFAULT):
