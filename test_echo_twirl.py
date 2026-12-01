@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 import echo_twirl as et
+import sensing_pilot as pilot
 
 P = et.DEFAULT
 F0 = et.null_detuning(P)  # 1250 Hz for T = 200 us
@@ -112,22 +113,77 @@ def test_sensing_note_wait_baselines_and_counting_thresholds():
         assert abs(sigma_y / slope - signed_hz) < 0.001
 
 
+def test_relative_mirror_azimuth_and_common_readout_phase():
+    f = 230
+    for sign in (-1, 1):
+        p = replace(et.IDEAL, closing=sign, mirror_phase=-0.13, analysis_phase=0.07)
+        phi = 2 * np.pi * f * p.T
+        i, x = et.branches(f, p)
+        for v, angle in [(i, phi + p.analysis_phase), (x, -phi + 2 * p.mirror_phase + p.analysis_phase)]:
+            np.testing.assert_allclose(v, [np.cos(angle), np.sin(angle), 0], atol=1e-8)
+        et.check_ideal_limit(p)  # includes the closing pulse in the echo
+    slope = (et.conditional_y(1)[0] - et.conditional_y(-1)[0]) / 2
+    for sign in (-1, 1):
+        q = replace(P, mirror_phase=sign * 0.020)
+        assert abs(et.conditional_y(0, q)[0] / slope + sign * 15.92) < 0.005
+
+
+def test_pilot_five_point_phase_slopes():
+    for control, expected in [("analysis_phase", [795.5, 0.0]), ("mirror_phase", [0.0, -795.1])]:
+        hz, se = pilot.injection_scan(control, 100_000)
+        for method, expected_gain in enumerate(expected):
+            (intercept, gain), (_, gain_se) = pilot.fit_line(pilot.PHASE_STEPS, hz[:, method], se[:, method])
+            assert abs(intercept) < 1e-8
+            assert abs(gain - expected_gain) < 0.05
+            assert abs(gain_se - 33.75) < 0.05
+
+
+def test_wait_scan_fits_input_detuning_and_natural_phase_intercepts():
+    p = replace(P, analysis_phase=0.020, mirror_phase=0.020)
+    sample = [pilot.phase_estimates(t, detuning=2.0, params=p) for t in pilot.WAITS]
+    for method, expected_intercept in [(0, 0.020), (1, -0.020)]:
+        phases = np.array([phase[method] for phase, _ in sample])
+        errors = np.array([se[method] for _, se in sample])
+        (intercept, detuning), _ = pilot.fit_line(2 * np.pi * pilot.WAITS, phases, errors)
+        assert abs(intercept - expected_intercept) < 5e-6
+        assert abs(detuning - 2.0) < 0.003
+    # A two-wait estimate cancels a common terminal phase on phase-cycled Ramsey.
+    phase_short = sample[0][0][0]
+    phase_long = sample[-1][0][0]
+    two_wait_hz = (phase_long - phase_short) / (2 * np.pi * (pilot.WAITS[-1] - pilot.WAITS[0]))
+    assert abs(two_wait_hz - 2.0) < 0.003
+
+
+def test_wait_scan_shot_allocations():
+    for n, single_mrad, paired_mrad in [(125_000, 2.62, 3.70), (1_000_000, 0.93, 1.31)]:
+        se = np.array([pilot.phase_estimates(t, 0.0, replace(P, shots=n))[1] for t in pilot.WAITS])
+        for errors, expected in [(se[:, 0], single_mrad), (se[:, 1], single_mrad),
+                                 (np.hypot(se[:, 0], se[:, 1]), paired_mrad)]:
+            _, fitted_se = pilot.fit_line(2 * np.pi * pilot.WAITS, np.zeros(len(pilot.WAITS)), errors)
+            assert abs(1000 * fitted_se[0] - expected) < 0.005
+
+
 def test_cli_scan_and_shot_allocation():
     with TemporaryDirectory() as temp, redirect_stdout(StringIO()):
         et.main(["--T", "0.083", "--rabi", "60000", "--area", "1.02",
                  "--jitter", "0", "--vis", "0.85", "--shots", "1001",
-                 "--closing", "-1", "--analysis-phase", "0.12", "--no-figure", "--outdir", temp])
+                 "--closing", "-1", "--analysis-phase", "0.12", "--mirror-phase", "-0.03",
+                 "--no-figure", "--outdir", temp])
         out = Path(temp)
         meta = json.loads((out / "echo_twirl.json").read_text())
         params = {k: v["value"] for k, v in meta["parameters"].items()}
         assert params == dict(T=0.083, rabi=60000, area=1.02, jitter=0,
-                              vis=0.85, shots=1001, closing=-1, gh_nodes=24, analysis_phase=0.12)
+                              vis=0.85, shots=1001, closing=-1, gh_nodes=24, analysis_phase=0.12,
+                              mirror_phase=-0.03)
         assert meta["parameters"]["analysis_phase"]["unit"] == "rad"
+        assert meta["parameters"]["mirror_phase"]["unit"] == "rad"
         assert meta["derived"]["conditional_y_branch_shots"] == {"I": 500, "X": 501}
         assert meta["figure_file"] is None
         data = np.loadtxt(out / "echo_twirl.csv", delimiter=",", skiprows=1)
         assert data.shape == (101, 13)
         np.testing.assert_allclose(data[0, 7:10], [0.85 * np.cos(0.12), 0.85 * np.sin(0.12), 0],
+                                   atol=5e-7, rtol=0)
+        np.testing.assert_allclose(data[0, 10:13], et.predict(0, "X", et.Params(**params)),
                                    atol=5e-7, rtol=0)
         assert np.allclose(data[:, 0], np.linspace(0, 1 / (2 * params["T"]), 101))
 

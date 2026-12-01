@@ -53,6 +53,7 @@ class Params:
                            # -1: a phase-reversed pulse closes it (X.X^-1)
     gh_nodes: int = 24     # Gauss-Hermite nodes for the jitter average
     analysis_phase: float = 0.0  # common phase added at readout, radians
+    mirror_phase: float = 0.0    # closing minus opening drive azimuth, radians, before closing sign
 
 
 DEFAULT = Params()
@@ -60,13 +61,13 @@ IDEAL = Params(rabi=1e12, area=1.0, jitter=0.0, vis=1.0)
 
 PARAM_UNITS = {
     "T": "s", "rabi": "Hz", "area": "1", "jitter": "Hz", "vis": "1",
-    "shots": "1", "closing": "1", "gh_nodes": "1", "analysis_phase": "rad",
+    "shots": "1", "closing": "1", "gh_nodes": "1", "analysis_phase": "rad", "mirror_phase": "rad",
 }
 
 
-def evolve(v, drive, offset, duration):
-    """Rotate Bloch vector ``v`` about the field (drive, 0, offset), in Hz."""
-    field = np.array([drive, 0.0, offset])
+def evolve(v, drive, offset, duration, drive_phase=0.0):
+    """Rotate about a transverse drive at the given azimuth and a Z offset (Hz)."""
+    field = np.array([drive * np.cos(drive_phase), drive * np.sin(drive_phase), offset])
     norm = np.linalg.norm(field)
     if norm == 0:
         return v
@@ -82,17 +83,17 @@ def sequence(offset, mode, p=DEFAULT):
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
     v = np.array([1.0, 0.0, 0.0])  # prepared +X; common readout in lab frame
 
-    def pulse(v, sign=1):
-        return evolve(v, sign * p.area * p.rabi, offset, 0.5 / p.rabi)
+    def pulse(v, sign=1, phase=0.0):
+        return evolve(v, sign * p.area * p.rabi, offset, 0.5 / p.rabi, phase)
 
     def free(v, t):
         return evolve(v, 0.0, offset, t)
 
     if mode == "echo":
         # The closing pulse returns the toggling frame to the analysis frame.
-        return pulse(free(pulse(free(v, p.T / 2)), p.T / 2), p.closing)
+        return pulse(free(pulse(free(v, p.T / 2)), p.T / 2), p.closing, p.mirror_phase)
     if mode == "X":
-        return pulse(free(pulse(v), p.T), p.closing)
+        return pulse(free(pulse(v), p.T), p.closing, p.mirror_phase)
     return free(v, p.T)
 
 
@@ -122,7 +123,7 @@ def signals(offset, p=DEFAULT):
 
 
 def null_detuning(p=DEFAULT):
-    """Detuning of the first ideal pooled-twirl zero, cos(2 pi f T) = 0, in Hz."""
+    """Reference detuning (Hz) of the first ideal zero for matched mirrors."""
     return 1 / (4 * p.T)
 
 
@@ -150,14 +151,17 @@ def conditional_y(offset, p=DEFAULT):
 
 
 def check_ideal_limit(p=DEFAULT):
-    """Ideal echo returns to the start axis and the twirl projects onto it."""
+    """Check ideal echo and pooled vectors for the selected mirror and readout phases."""
     ideal = replace(IDEAL, T=p.T, rabi=IDEAL.rabi * DEFAULT.T / p.T,
-                    analysis_phase=p.analysis_phase)
-    start = np.array([np.cos(p.analysis_phase), np.sin(p.analysis_phase)])
+                    analysis_phase=p.analysis_phase, mirror_phase=p.mirror_phase, closing=p.closing)
+    echo_angle = p.analysis_phase + 2 * p.mirror_phase
+    pool_angle = p.analysis_phase + p.mirror_phase
+    pool_axis = np.array([np.cos(pool_angle), np.sin(pool_angle)])
     for f in np.linspace(0, 2 / p.T * 0.25, 5):
         echo, twirl = signals(f, ideal)
-        assert np.allclose(echo[:2], start, atol=1e-7), f
-        assert np.allclose(twirl[:2], np.cos(2 * np.pi * f * p.T) * start, atol=1e-7), f
+        assert np.allclose(echo[:2], [np.cos(echo_angle), np.sin(echo_angle)], atol=1e-7), f
+        assert np.allclose(twirl[:2], np.cos(2 * np.pi * f * p.T - p.mirror_phase) * pool_axis,
+                           atol=1e-7), f
 
 
 def scan(offsets, p=DEFAULT):
@@ -280,9 +284,11 @@ def main(argv=None):
                         help="closing pulse drive sign (+1 same, -1 reversed)")
     parser.add_argument("--analysis-phase", type=float, default=DEFAULT.analysis_phase,
                         help="common phase added after the sequence, in radians")
+    parser.add_argument("--mirror-phase", type=float, default=DEFAULT.mirror_phase,
+                        help="additional azimuth of the closing pi pulse relative to the opening one, in radians")
     args = parser.parse_args(argv)
     if not all(np.isfinite(v) for v in (args.T, args.rabi, args.area, args.jitter,
-                                        args.vis, args.analysis_phase)):
+                                        args.vis, args.analysis_phase, args.mirror_phase)):
         parser.error("physical parameters must be finite")
     if args.T <= 0 or args.rabi <= 0 or args.area < 0 or args.jitter < 0:
         parser.error("T and rabi must be positive; area and jitter must be nonnegative")
@@ -290,7 +296,7 @@ def main(argv=None):
         parser.error("visibility must be in [0, 1] and shots must allow at least one per branch")
     p = Params(T=args.T, rabi=args.rabi, area=args.area, jitter=args.jitter,
                vis=args.vis, shots=args.shots, closing=args.closing,
-               analysis_phase=args.analysis_phase)
+               analysis_phase=args.analysis_phase, mirror_phase=args.mirror_phase)
     offsets = np.linspace(0, 2 * null_detuning(p), 101)
     table = scan(offsets, p)
     print("detuning_hz  echo_x  echo_y  twirl_x  twirl_y")
@@ -307,7 +313,7 @@ def main(argv=None):
     y_diff, y_se = conditional_y(f0, p)
     print(f"P(+Y|I) - P(+Y|X): {y_diff:.3f} +/- {y_se:.3f} "
           f"({p.shots // 2} I shots, {p.shots - p.shots // 2} X shots)")
-    print(f"null at {f0:.1f} Hz: transverse contrast echo {transverse(echo):.4f}, "
+    print(f"nominal null at {f0:.1f} Hz: transverse contrast echo {transverse(echo):.4f}, "
           f"pooled twirl {transverse(twirl):.4f}")
     print(f"echo - twirl in P(+X) at the null: {diff:.3f} +/- {se:.3f} "
           f"({p.shots} shots per arm)")

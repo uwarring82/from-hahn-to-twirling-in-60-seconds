@@ -100,3 +100,5 @@ Claude reviewed the sensing note for Ulrich Warring, ran the 11 tests then prese
 | Lancaster et al. | Physical Review Research **8**, 043034 (13 October 2026). [APS record and DOI](https://journals.aps.org/prresearch/abstract/10.1103/lb3n-qply) |
 | Šafránek, Ahmadi and Fuentes | New Journal of Physics **17**, 033012 (2015). [Authors’ record with journal reference and DOI](https://arxiv.org/abs/1404.6421) |
 | Loretz et al. | Physical Review X **5**, 021009 (2015), on spurious harmonics in finite-width multipulse sensing. [APS record and DOI](https://journals.aps.org/prx/abstract/10.1103/PhysRevX.5.021009) |
+
+The follow-up review of `0ae140e` reproduced all 15 then-current tests and closed the five findings. The reviewer derived the full-strength mirror-mismatch leakage and proposed an unperturbed wait scan. The model now rotates the closing pulse about its own azimuth and forecasts the precision of the fitted phase intercepts. The microwave off-time dependence is an experimental question. [Updated sensing pilot](twirling-in-sensing.md#the-one-shift-bias-measurement)

@@ -47,6 +47,10 @@
     "analysis_phase": {
       "value": 0.0,
       "unit": "rad"
+    },
+    "mirror_phase": {
+      "value": 0.0,
+      "unit": "rad"
     }
   },
   "columns": {

@@ -32,6 +32,10 @@ One trapped ion, microwave control with a π phase switch and programmable offse
 
 The [Freiburg registry](https://single-25mg-plus-d679f9.pages.uni-freiburg.de/content/experiment/parameters.yaml) assigns a no-line-trigger Ramsey time of 114 µs to the stretch-state microwave transition. If that transition is already calibrated, T = 40 µs is a possible pilot. Measure its probe-off Ramsey envelope, pulse area and echo first. Changing T alone in the script explores timing; it does not supply a stretch-state noise calibration.
 
+### One shift for sensing
+
+Measure the natural phase bias. With no programmed phase injection, interleave tagged I/X and phase-cycled Ramsey at four waits from 100 to 800 µs. Fit phase against wait and compare the intercepts in paired time blocks. A +20 mrad mismatch between the mirrors alone gives −15.92 Hz at 200 µs. A five-point scan of each phase control measures that leakage. The short/long Ramsey records also supply the two-wait comparator. One million primary shots give a forecast 2.62 mrad standard error per intercept before technical drift. The 24,000 shots above belong to the separate teaching demonstration. [Shot allocations, autobalanced comparison and decision criterion](twirling-in-sensing.md#the-one-shift-bias-measurement)
+
 ## Choose a contribution
 
 | Work | Starting point | Result to post |

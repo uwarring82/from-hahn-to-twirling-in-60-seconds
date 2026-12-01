@@ -6,6 +6,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 - Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and an analytic transverse-drive example. The review also explains how to interpret a flip count in a dark-matter search.
 
+- Modelled relative mirror azimuth and added a one-shift sensing plan with a four-wait phase fit, an autobalanced Ramsey comparator and explicit shot allocations.
 - Added a terminal analysis-phase parameter and regression checks for signed detuning, phase bias, wait-specific backgrounds and weak-signal counting thresholds. The sensing note compares coherent demodulation with counting and gives the field conversion at the published bias.
 - Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling. The rink analogy now connects gate errors in a processor with candidate counts in a dark-matter search.
 - Linked the team’s theory questions to dedicated issues for the unitarity shot budget (#7) and auxiliary-record efficiency (#8). Issues #2–#4 now carry the time estimates and expected results from `TEAM.md`.
