@@ -10,7 +10,7 @@ The follow-up review in [issue #5](https://github.com/uwarring82/from-hahn-to-tw
 
 ## AI assistance
 
-Ulrich Warring suggested introducing the two protocols through everyday experience. OpenAI Codex drafted the [skating-rink essay](centre-ice.md) and checked its readout probabilities against the model.
+Ulrich Warring suggested introducing the two protocols through everyday experience. OpenAI Codex drafted the [skating-rink essay](centre-ice.md) and checked its readout probabilities against the model. Claude (Anthropic) reviewed the essay at Warring’s request. Codex revised the pulse description, the visibility assumption, the discussion of repeated errors and the closing analogy in response.
 
 | | |
 |---|---|
