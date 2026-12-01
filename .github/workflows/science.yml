@@ -1,0 +1,71 @@
+name: Scientific checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  physics:
+    name: Python ${{ matrix.python }} · physics and reference CSV
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.9', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements.txt
+      - name: Record versions and check predictions
+        run: |
+          python --version
+          python -m pip freeze
+          python -m pytest -q
+      - name: Reproduce the published sweep
+        run: |
+          python echo_twirl.py --no-figure --outdir build/ci
+          diff -u echo_twirl.csv build/ci/echo_twirl.csv
+
+  simulator:
+    name: Node ${{ matrix.node }} · simulator and sampled pilot
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.7.0', '24']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: |
+          node --version
+          node --test test_*.mjs
+
+  pages:
+    name: Pages · catalogue, replay and export
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          destination: ./_site
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - run: python _ci/pages_smoke.py _site
