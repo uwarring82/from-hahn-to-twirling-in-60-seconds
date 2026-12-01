@@ -5,6 +5,12 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { comparePredictions } from './simulator/replay.js';
 import { MODEL, MODEL_VERSION, DEFAULT, simulate, vectors, readRecord, csv } from './simulator/model.js';
 
+import { samplePilot } from './simulator/sampling.js';
+function replay(run) {
+  return run.mode === 'sampled'
+    ? samplePilot(run.settings, run.sampling)
+    : simulate(run.mode, run.settings, run.control);
+}
 function close(value, expected, tolerance = 1e-10) {
   assert.ok(Math.abs(value - expected) <= tolerance, `${value} differs from ${expected}`);
 }
@@ -85,7 +91,7 @@ test('archives retain provenance and report numerical drift on replay', (t) => {
   for (const filename of readdirSync(dir).filter((n) => n.endsWith('.json') && n !== 'catalog.json')) {
     const stored = JSON.parse(file('./runs/' + filename)),
       run = readRecord(stored);
-    const result = simulate(run.mode, run.settings, run.control);
+    const result = replay(run);
     assert.equal(run.model_revision, stored.model_revision);
     assert.deepEqual(run.summary, stored.summary);
     const drift = comparePredictions(run, result);
@@ -99,7 +105,7 @@ test('archives retain provenance and report numerical drift on replay', (t) => {
       results: { columns: result.columns, rows: result.rows },
     };
     const restored = readRecord(full);
-    assert.deepEqual(simulate(restored.mode, restored.settings, restored.control).rows, result.rows);
+    assert.deepEqual(replay(restored).rows, result.rows);
   }
 });
 test('legacy inputs migrate without mutating the source; differences include archived rows', () => {
@@ -191,4 +197,27 @@ test('finite RF pulses and nonzero guard times match Python on all three sequenc
     0.9045201151265313, 0, 0.27033100758414597, -0.8920938184220338, -0.0015763484410756846,
   ];
   [...v.echo, ...v.i, ...v.x].forEach((value, i) => close(value, expected[i]));
+});
+
+test('synthetic archives require an explicit origin and seed and compare stored count tables', () => {
+  const data = JSON.parse(file('./runs/synthetic-projection-budget.json'));
+  for (const change of [
+    { data_kind: 'ion data' },
+    { sampling: { ...data.sampling, seed: null } },
+    { mode: 'waits' },
+    { sampler: 'unknown' },
+  ])
+    assert.throws(() => readRecord({ ...data, ...change }));
+  const single = { ...data, sampling: { ...data.sampling, repeats: 1 } };
+  const out = replay(single);
+  single.summary = out.summary;
+  single.synthetic_data = {
+    counts: structuredClone(out.counts),
+    reps: out.reps,
+    count_columns: out.count_columns,
+    repeat_columns: out.repeat_columns,
+  };
+  single.synthetic_data.counts[0][6] += 10;
+  const drift = comparePredictions(readRecord(single), out);
+  assert.equal(drift.maxima.find((m) => m.unit === 'counts').delta, 10);
 });

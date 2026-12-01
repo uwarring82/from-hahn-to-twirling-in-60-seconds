@@ -17,7 +17,8 @@ export function paintChart(chart, legend, run, result) {
   const { mode, view } = run,
     { rows } = result,
     sweep = mode === 'sweep',
-    waits = mode === 'waits';
+    sampled = mode === 'sampled',
+    waits = mode === 'waits' || sampled;
   const w = Math.max(300, Math.round(chart.getBoundingClientRect().width)),
     h = w < 450 ? 225 : 255;
   const left = w < 450 ? 45 : 59,
@@ -54,6 +55,11 @@ export function paintChart(chart, legend, run, result) {
         highs.push(values[j][i] + r[col + 1]);
       }),
     );
+    if (sampled)
+      rows.forEach((r) => {
+        lows.push(r[5], r[6]);
+        highs.push(r[5], r[6]);
+      });
     const extent = Math.max(1e-4, ...highs, ...lows.map((v) => -v));
     const decade = 10 ** Math.floor(Math.log10(extent));
     hi = (Math.ceil((extent / decade) * 1.04 * 2) * decade) / 2;
@@ -78,7 +84,11 @@ export function paintChart(chart, legend, run, result) {
     svg(
       'title',
       { id: 'chart-description' },
-      axisTitle + ' versus ' + xTitle + '. See Numerical results for the complete data.',
+      (sampled ? 'Synthetic counts, seed ' + run.sampling.seed + '. ' : '') +
+        axisTitle +
+        ' versus ' +
+        xTitle +
+        '. See Numerical results for the complete data.',
     ),
   ];
   const line = (x1, y1, x2, y2, stroke, more = {}) =>
@@ -108,7 +118,12 @@ export function paintChart(chart, legend, run, result) {
     line(left, y(v), right, y(v), Math.abs(v) < 1e-10 ? '#789587' : '#304d44');
     label(left - 7, y(v) + 3.5, tick(v), { 'text-anchor': 'end' });
   }
-  label(left, top - 10, axisTitle, { 'font-size': 11, fill: '#d7e8d9' });
+  label(
+    left,
+    top - 10,
+    sampled ? 'Synthetic · seed ' + run.sampling.seed + ' · ' + axisTitle : axisTitle,
+    { 'font-size': 11, fill: '#d7e8d9' },
+  );
   label((left + right) / 2, h - 3, xTitle, { 'text-anchor': 'middle', fill: '#d7e8d9' });
   if (sweep) line(x(xx[50]), top, x(xx[50]), bottom, '#91a89b', { 'stroke-dasharray': '3 5' });
   traces.forEach(([, col], j) => {
@@ -133,6 +148,21 @@ export function paintChart(chart, legend, run, result) {
           err = r[col + 1];
         line(px, y(v - err), px, y(v + err), colour);
         for (const end of [v - err, v + err]) line(px - 3, y(end), px + 3, y(end), colour);
+        if (sampled) {
+          const obs = y(r[5 + j]),
+            off = j ? 3 : -3;
+          nodes.push(
+            svg('circle', {
+              cx: px + off,
+              cy: obs,
+              r: 4.5,
+              stroke: colour,
+              'stroke-width': 2,
+              fill: '#193a34',
+            }),
+          );
+          return;
+        }
         nodes.push(
           svg(
             j ? 'rect' : 'circle',
@@ -154,4 +184,9 @@ export function paintChart(chart, legend, run, result) {
       return item;
     }),
   );
+  if (sampled) {
+    const item = document.createElement('span');
+    item.textContent = '○ Synthetic counts · lines and bars show the drift-free prediction ±1 SE';
+    legend.append(item);
+  }
 }

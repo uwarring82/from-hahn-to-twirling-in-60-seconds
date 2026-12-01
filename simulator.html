@@ -36,6 +36,7 @@
               >Simulation<select id="mode"
                 ><option value="sweep">Detuning sweep</option
                 ><option value="waits">Wait scan</option
+                ><option value="sampled">Synthetic pilot · ion counts</option
                 ><option value="phases">Phase controls</option></select
               ></label
             >
@@ -66,7 +67,7 @@
                 ></label
               >
               <label class="field"
-                >Visibility
+                ><span id="visibility-label">Visibility</span>
                 <span class="input"
                   ><input id="contrast_pct" type="number" step="any" required /><span>%</span></span
                 ></label
@@ -89,6 +90,28 @@
                 ><option value="mirror_mrad">Closing mirror phase</option></select
               ></label
             >
+            <fieldset id="sample-controls" hidden disabled>
+              <legend>Synthetic acquisition</legend>
+              <div class="fields">
+                <label class="field">Seed<input id="s-seed" type="number" step="1" min="0" max="4294967295" required></label>
+                <label class="field">Paired cycles<input id="s-cycles" type="number" min="4" max="40" step="1" required></label>
+                <label class="field">Block drift RMS (Hz)<input id="s-drift_hz" type="number" min="0" max="10000" step="any" required></label>
+                <label class="field">Gain SE (%)<input id="s-gain_se_pct" type="number" min="0" max="10" step="any" required></label>
+                <label class="field">Gain target (mrad)<input id="s-target_mrad" type="number" min="0" max="1000" step="any" required></label>
+                <label class="field">Experiments<select id="s-repeats"><option value="1">Single run</option><option value="1000">Repeat 1,000 times</option></select></label>
+              </div>
+              <details id="detector"><summary>Fluorescence calibration</summary>
+                <label class="field">Readout model<select id="detector-mode"><option value="ideal">Ideal assignment</option><option value="measured">Measured histograms</option></select></label>
+                <fieldset id="hist-inputs" hidden disabled>
+                  <label class="field">Calibration ID<input id="cal-source" maxlength="200" required></label>
+                  <label class="field">Minimum photons for bright<input type="number" id="cal-threshold" min="0" step="1" required></label>
+                  <label class="field">Load measured CSV<input type="file" id="cal-file" accept=".csv,text/csv"></label>
+                  <label class="field">Histogram CSV<textarea id="cal-bins" rows="4" required placeholder="photons,bright,dark"></textarea></label>
+                  <p class="field-note">Enter prepared-state shot frequencies per photon bin. Add x_bright,x_dark for a separate X calibration. Imported bins are included when you share the run.</p>
+                  <p class="field-note" id="cal-rates" aria-live="polite"></p>
+                </fieldset>
+              </details>
+            </fieldset>
             <details id="pulse-controls"
               ><summary>Pulse phases and RF history</summary
               ><div class="fields detail-fields">
@@ -133,7 +156,7 @@
           <div class="plot panel">
             <div class="plot-heading"
               ><div
-                ><span class="eyebrow">Model prediction</span
+                ><span id="plot-kind" class="eyebrow">Model prediction</span
                 ><h2 id="plot-title">Detuning response</h2></div
               ><label id="view-field"
                 ><span class="sr">Readout</span
@@ -150,6 +173,17 @@
             <div id="legend" class="legend"></div>
           </div>
           <div class="metrics" id="metrics"></div>
+          <section class="panel sampling-report" id="sample-report" hidden aria-labelledby="sample-heading">
+            <h2 id="sample-heading">Synthetic intercepts</h2>
+            <p id="sample-decision"></p>
+            <div id="ensemble" hidden>
+              <h3>Spread across 1,000 experiments</h3>
+              <div id="histogram" role="img"></div>
+              <p id="spread"></p><p id="decision-frequency"></p>
+            </div>
+            <div class="save-actions"><button class="button secondary" id="counts-csv">Download block counts</button>
+              <button class="button secondary" id="reps-csv" hidden>Download repeat fits</button></div>
+          </section>
           <p id="wait-slopes" class="field-note" hidden></p>
           <p id="budget-caption" class="field-note" hidden>Precision budget. The phase offsets and true detuning are set to zero, which fixes both predicted intercepts at zero.</p>
           <details id="replay" class="panel data" hidden>

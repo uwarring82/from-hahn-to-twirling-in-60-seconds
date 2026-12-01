@@ -637,3 +637,39 @@ dialog textarea {
 .run-note {
   flex: 1 1 230px;
 }
+
+#sample-controls,
+#hist-inputs {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0 0 14px;
+}
+#sample-controls legend {
+  font-weight: 650;
+  padding: 0;
+  margin: 0 0 10px;
+}
+#detector {
+  margin: 12px 0;
+}
+#detector .field {
+  margin-top: 8px;
+}
+#cal-bins {
+  width: 100%;
+  font: 0.8rem var(--mono);
+}
+.sampling-report {
+  padding: 16px;
+}
+.sampling-report p {
+  margin: 7px 0 12px;
+}
+.sampling-report h3 {
+  margin: 15px 0 8px;
+}
+#histogram svg {
+  width: 100%;
+  display: block;
+}

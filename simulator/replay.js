@@ -20,6 +20,28 @@ function flatSummary(summary) {
 
 export function validateSnapshot(run) {
   flatSummary(run.summary);
+  if (run.synthetic_data !== undefined) {
+    for (const [keys, rows, limit] of [
+      ['count_columns', 'counts', 160],
+      ['repeat_columns', 'reps', 1000],
+    ]) {
+      const names = run.synthetic_data?.[keys],
+        table = run.synthetic_data?.[rows];
+      if (
+        !Array.isArray(names) ||
+        !names.length ||
+        names.length > 32 ||
+        names.some((n) => typeof n !== 'string' || !/^[a-z][a-z0-9_]{0,50}$/.test(n)) ||
+        new Set(names).size !== names.length ||
+        !Array.isArray(table) ||
+        table.length > limit ||
+        table.some(
+          (row) => !Array.isArray(row) || row.length !== names.length || !row.every(Number.isFinite),
+        )
+      )
+        throw Error('Invalid archived synthetic count or repeat table.');
+    }
+  }
   if (run.results === undefined) return;
   const { columns, rows } = run.results ?? {};
   if (
@@ -38,6 +60,11 @@ export function validateSnapshot(run) {
 
 function summaryUnit(key, mode) {
   if (key === 'total_shots') return 'shots';
+  if (mode === 'sampled') {
+    if (key.endsWith('_mrad')) return 'mrad';
+    if (key.endsWith('_hz')) return 'Hz';
+    return 'experiments';
+  }
   if (key === 'nominal_hz') return 'Hz';
   if (/\.intercept(_se)?$/.test(key)) return mode === 'waits' ? 'rad' : 'Hz';
   if (/\.slope(_se)?$/.test(key)) return mode === 'waits' ? 'Hz' : 'Hz/rad';
@@ -77,7 +104,11 @@ export function comparePredictions(run, computed) {
         if (!other) continue;
         for (let j = 1; j < columns.length; j++) {
           if (indices[j] < 1) continue;
-          const unit = run.mode === 'waits' ? 'mrad' : run.mode === 'phases' ? 'Hz' : 'dimensionless';
+          const unit = ['waits', 'sampled'].includes(run.mode)
+            ? 'mrad'
+            : run.mode === 'phases'
+              ? 'Hz'
+              : 'dimensionless';
           compare(unit, columns[j] + ' at ' + columns[0] + ' = ' + row[0], row[j], other[indices[j]]);
           matchedCells++;
         }
@@ -86,6 +117,37 @@ export function comparePredictions(run, computed) {
         rows.length * (columns.length - 1) +
         computed.rows.length * (computed.columns.length - 1) -
         2 * matchedCells;
+    }
+  }
+  if (run.synthetic_data) {
+    for (const [columns, rows] of [
+      ['count_columns', 'counts'],
+      ['repeat_columns', 'reps'],
+    ]) {
+      const stored = run.synthetic_data[rows],
+        current = computed[rows];
+      const coords = run.synthetic_data[columns],
+        indices = coords.map((k) => computed[columns].indexOf(k));
+      let matched = 0;
+      // Slot order and replicate order are part of the seeded acquisition record.
+      for (let j = 0; j < Math.min(stored.length, current.length); j++)
+        for (let k = 0; k < coords.length; k++) {
+          if (indices[k] < 0) continue;
+          const key = coords[k],
+            unit = key.endsWith('_mrad')
+              ? 'mrad'
+              : key.endsWith('_hz')
+                ? 'Hz'
+                : key === 'wait_us'
+                  ? 'µs'
+                  : ['slot', 'cycle'].includes(key)
+                    ? 'index'
+                    : 'counts';
+          compare(unit, rows + ' ' + (j + 1) + ' ' + key, stored[j][k], current[j][indices[k]]);
+          matched++;
+        }
+      unmatched +=
+        stored.length * coords.length + current.length * computed[columns].length - 2 * matched;
     }
   }
   return { compared, unmatched, maxima: [...maxima.values()], hasRows: run.results !== undefined };

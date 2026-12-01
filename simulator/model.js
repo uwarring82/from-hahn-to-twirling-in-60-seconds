@@ -1,9 +1,16 @@
 // MIT. MODEL identifies the commit containing the reference physics and its tests.
 import { validateSnapshot } from './replay.js';
+import { SAMPLER, validateSampling } from './sampling-config.js';
+export const SAMPLER_REVISION = 'ad1640a35f57932384bb524d15c035746c27d568';
 export const MODEL = 'd5687bc696ece4427b8520e9df3637c62040f229';
 export const MODEL_VERSION = '1.1.0';
 export const FORMAT = 'hahn-twirl/run-v1';
-export const MODES = { sweep: 'Detuning sweep', waits: 'Wait scan', phases: 'Phase controls' };
+export const MODES = {
+  sweep: 'Detuning sweep',
+  waits: 'Wait scan',
+  phases: 'Phase controls',
+  sampled: 'Synthetic pilot',
+};
 export const VIEWS = ['Y', 'X', 'contrast'];
 const TAU = 2 * Math.PI;
 export const DEFAULT = Object.freeze({
@@ -184,6 +191,7 @@ export function fitLine(x, y, se) {
 
 export function simulate(mode, p, control = 'analysis_mrad') {
   validate(p);
+  if (mode === 'sampled') throw Error('Use the seeded count sampler for synthetic pilots.');
   if (!Object.hasOwn(MODES, mode) || !['analysis_mrad', 'mirror_mrad'].includes(control))
     throw Error('Unknown experiment or phase control.');
   if (mode === 'sweep') {
@@ -289,9 +297,34 @@ export function readRecord(data) {
   const inputs = { ...(version === '1.0.0' ? HISTORY_DEFAULTS : {}), ...data.settings };
   const settings = Object.fromEntries(Object.keys(DEFAULT).map((k) => [k, inputs[k]]));
   validate(settings);
+  if (data.mode === 'sampled') {
+    if (
+      data.data_kind !== 'synthetic' ||
+      data.sampler !== SAMPLER ||
+      typeof data.sampler_revision !== 'string' ||
+      !/^[a-f0-9]{40}$/.test(data.sampler_revision)
+    )
+      throw Error('A synthetic run needs an explicit synthetic label and a supported sampler.');
+    validateSampling(data.sampling, settings.shots);
+  } else if (
+    data.sampling !== undefined ||
+    data.synthetic_data !== undefined ||
+    data.data_kind === 'synthetic'
+  ) {
+    throw Error('Synthetic counts require the synthetic pilot mode.');
+  }
   validateSnapshot(data);
   return {
     format: FORMAT,
+    ...(data.mode === 'sampled'
+      ? {
+          data_kind: data.data_kind,
+          sampler: data.sampler,
+          sampler_revision: data.sampler_revision,
+          sampling: data.sampling,
+          ...(data.synthetic_data ? { synthetic_data: data.synthetic_data } : {}),
+        }
+      : {}),
     model_revision: data.model_revision,
     model_version: version,
     note: data.note ?? '',

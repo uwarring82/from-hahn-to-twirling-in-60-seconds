@@ -5,11 +5,14 @@ import {
   FORMAT,
   MODEL,
   MODEL_VERSION,
+  SAMPLER_REVISION,
   readRecord,
   simulate,
   csv,
 } from './model.js';
 import { comparePredictions } from './replay.js';
+import { SAMPLER } from './sampling-config.js';
+import { readSampling, setSampling, samplingReport, syntheticCsv } from './sampling-ui.js';
 import { paintChart } from './chart.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,13 +22,17 @@ const starters = [
   'one-shift-budget.json',
   'mirror-mismatch.json',
   'rf-history-example.json',
+  'synthetic-projection-budget.json',
+  'synthetic-paired-drift.json',
 ];
 const help = {
+  sampled: 'Draw binary single-ion outcomes at four waits. Both methods share each block detuning.',
   sweep: 'Scan 101 detunings from zero to half a turn.',
   waits: 'Compare 100, 200, 400 and 800 µs waits near mid-fringe.',
   phases: 'Step the selected phase from −50 to +50 mrad around its setting.',
 };
 const titles = {
+  sampled: 'Synthetic counts over the predicted fringe',
   sweep: 'Detuning response',
   waits: 'Phase across waiting times',
   phases: 'Phase injection response',
@@ -37,6 +44,35 @@ let current,
   dirty = false,
   idSuffix = '',
   loadSequence = 0;
+let activeWorker;
+function cancelCalculation() {
+  if (activeWorker) {
+    const { worker, reject } = activeWorker;
+    activeWorker = null;
+    worker.terminate();
+    reject(Error('Superseded run.'));
+  }
+}
+function calculate(mode, settings, control, sampling) {
+  if (mode !== 'sampled') return simulate(mode, settings, control);
+  $('status').textContent = 'Drawing synthetic counts and fitting paired cycles…';
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./sampling-worker.js', import.meta.url), { type: 'module' });
+    activeWorker = { worker, reject };
+    worker.onmessage = ({ data }) => {
+      worker.terminate();
+      activeWorker = null;
+      if (data.error) reject(Error(data.error));
+      else resolve(data.result);
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      activeWorker = null;
+      reject(Error(e.message || 'Synthetic sampler could not start.'));
+    };
+    worker.postMessage({ settings, sampling });
+  });
+}
 function runLocation(filename) {
   const url = new URL(location.href);
   if (filename) url.searchParams.set('run', filename);
@@ -77,7 +113,11 @@ function formSettings() {
   return p;
 }
 function configure(mode) {
-  const wait = mode === 'waits',
+  const sampled = mode === 'sampled';
+  $('sample-controls').hidden = !sampled;
+  $('sample-controls').disabled = !sampled;
+  $('visibility-label').textContent = sampled ? 'Pre-detection visibility' : 'Visibility';
+  const wait = mode === 'waits' || sampled,
     sweep = mode === 'sweep';
   $('wait-field').hidden = wait;
   $('wait_us').disabled = wait;
@@ -104,6 +144,12 @@ function format(v, d = 3) {
 }
 function metrics() {
   const s = result.summary;
+  if (current.mode === 'sampled')
+    return [
+      metric('Sampled Ramsey intercept', format(s.ramsey_mrad, 2), 'mrad'),
+      metric('Sampled tagged intercept', format(s.tagged_mrad, 2), 'mrad'),
+      metric('Paired intercept', format(s.difference_mrad, 2), 'mrad'),
+    ];
   if (current.mode === 'sweep')
     return [
       metric('Nominal null', format(s.nominal_hz / 1000), 'kHz'),
@@ -130,6 +176,12 @@ function chart() {
   if (result) paintChart($('chart'), $('legend'), current, result);
 }
 function render() {
+  const sampled = current.mode === 'sampled';
+  $('plot-kind').textContent = sampled
+    ? 'Synthetic model output · seed ' + current.sampling.seed
+    : 'Model prediction';
+  $('sample-report').hidden = !sampled;
+  if (sampled) samplingReport(current.sampling, result);
   $('plot-title').textContent = titles[current.mode];
   $('view-field').hidden = current.mode !== 'sweep';
   $('view').value = current.view;
@@ -174,37 +226,47 @@ function render() {
   });
   $('readings').replaceChildren(header, body);
   const p = current.settings,
-    maxWait = current.mode === 'waits' ? 800 : p.wait_us;
+    maxWait = current.mode === 'waits' || sampled ? 800 : p.wait_us;
   $('status').textContent =
     2 * Math.PI * p.jitter_hz * ((maxWait + 2 * p.gap_us) * 1e-6 + 1 / (p.rabi_khz * 1000)) > 4
       ? 'High jitter × duration. Check quadrature convergence before using these predictions.'
       : 'Run complete · 24-node jitter average';
-  if (current.mode === 'waits' && Math.abs(2 * Math.PI * p.detuning_hz * 800e-6) > 0.3)
+  if (sampled) $('status').textContent += ' · Synthetic counts';
+  if (
+    (current.mode === 'waits' || sampled) &&
+    2 * Math.PI * (Math.abs(p.detuning_hz) + (sampled ? 3 * current.sampling.drift_hz : 0)) * 800e-6 >
+      0.3
+  )
     $('status').textContent += ' The local phase fit is outside the small-angle regime.';
 }
 function markDirty(value) {
   dirty = value;
-  for (const id of ['json', 'csv', 'repo-save', 'view']) $(id).disabled = value;
+  for (const id of ['json', 'csv', 'repo-save', 'view', 'counts-csv', 'reps-csv'])
+    $(id).disabled = value;
   if (value) {
     $('status').textContent = 'Settings changed. Run to update the results.';
     message('save-status', '');
   }
 }
-function runFromForm() {
-  ++loadSequence;
+async function runFromForm() {
+  const ticket = ++loadSequence;
+  cancelCalculation();
   markDirty(true);
   if (!$('parameters').reportValidity()) return;
   try {
     const mode = $('mode').value,
       p = formSettings(),
       control = $('control').value;
-    const next = simulate(mode, p, control);
+    const sampling = mode === 'sampled' ? readSampling() : undefined;
+    const next = sampling ? await calculate(mode, p, control, sampling) : simulate(mode, p, control);
+    if (ticket !== loadSequence) return;
     const name =
       mode === current?.mode && $('run-name').value.trim() ? $('run-name').value.trim() : MODES[mode];
     current = {
       format: FORMAT,
       model_revision: MODEL,
       model_version: MODEL_VERSION,
+      ...(sampling ? { sampling } : {}),
       mode,
       view: $('view').value,
       control,
@@ -221,11 +283,15 @@ function runFromForm() {
     render();
     runLocation(null);
   } catch (e) {
-    $('status').textContent = e.message;
+    if (ticket === loadSequence) $('status').textContent = e.message;
   }
 }
-function openRecord(data, filename = null) {
+async function openRecord(data, filename = null) {
   const next = readRecord(data);
+  const ticket = ++loadSequence;
+  cancelCalculation();
+  markDirty(true);
+  setSampling(next.sampling);
   openedSource = data;
   current = next;
   idSuffix = suffix();
@@ -250,15 +316,27 @@ function openRecord(data, filename = null) {
     ' (' +
     MODEL.slice(0, 7) +
     ').';
+  if (next.sampling)
+    $('replay-models').textContent +=
+      ' Synthetic sampler ' +
+      next.sampler +
+      ' (' +
+      next.sampler_revision.slice(0, 7) +
+      '), current ' +
+      SAMPLER_REVISION.slice(0, 7) +
+      '.';
   $('replay-drift').replaceChildren();
   message('file-error', '');
   message('save-status', '');
   runLocation(filename);
   let computed;
   try {
-    computed = simulate(next.mode, next.settings, next.control);
+    computed = await calculate(next.mode, next.settings, next.control, next.sampling);
+    if (ticket !== loadSequence) return;
   } catch (e) {
+    if (ticket !== loadSequence) return;
     result = undefined;
+    $('sample-report').hidden = true;
     markDirty(true);
     $('plot-title').textContent = titles[next.mode];
     for (const id of ['chart', 'legend', 'metrics', 'readings']) $(id).replaceChildren();
@@ -318,6 +396,21 @@ function record(full) {
     saved_at: new Date().toISOString(),
     summary: result.summary,
   };
+  if (mode === 'sampled') {
+    Object.assign(saved, {
+      data_kind: 'synthetic',
+      sampler: SAMPLER,
+      sampler_revision: SAMPLER_REVISION,
+      sampling: current.sampling,
+    });
+    if (full)
+      saved.synthetic_data = {
+        count_columns: result.count_columns,
+        counts: result.counts,
+        repeat_columns: result.repeat_columns,
+        reps: result.reps,
+      };
+  }
   if (full) saved.results = { columns: result.columns, rows: result.rows };
   return saved;
 }
@@ -345,12 +438,14 @@ function download(content, type, file) {
 function save(kind) {
   try {
     const data = record(kind === 'json'),
-      file = filename(data.name);
+      slug = filename(data.name),
+      file =
+        data.data_kind === 'synthetic' && !slug.startsWith('synthetic-') ? 'synthetic-' + slug : slug;
     if (kind === 'repo') {
       const json = JSON.stringify(data, null, 2) + '\n',
         url = new URL(REPO + '/new/main/runs');
       url.searchParams.set('filename', file + '.json');
-      url.searchParams.set('value', json);
+      if (encodeURIComponent(json).length < 6500) url.searchParams.set('value', json);
       $('editor').href = url.href;
       $('repo-name').value = 'runs/' + file + '.json';
       $('repo-json').value = json;
@@ -359,7 +454,11 @@ function save(kind) {
       return;
     }
     download(
-      kind === 'json' ? JSON.stringify(data, null, 2) + '\n' : csv(result),
+      kind === 'json'
+        ? JSON.stringify(data, null, 2) + '\n'
+        : current.sampling
+          ? syntheticCsv(result.columns, result.rows, current.sampling.seed)
+          : csv(result),
       kind === 'json' ? 'application/json' : 'text/csv',
       file + '.' + kind,
     );
@@ -374,27 +473,37 @@ for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
   $(k).max = hi;
 }
 setValues(DEFAULT);
+setSampling();
 configure('sweep');
-$('parameters').addEventListener('input', () => markDirty(true));
+$('parameters').addEventListener('input', () => {
+  ++loadSequence;
+  cancelCalculation();
+  markDirty(true);
+});
 $('parameters').addEventListener(
   'invalid',
   (e) => {
+    if ($('detector').contains(e.target)) $('detector').open = true;
     if ($('pulse-controls').contains(e.target)) $('pulse-controls').open = true;
   },
   true,
 );
-$('parameters').addEventListener('submit', (e) => {
+$('parameters').addEventListener('submit', async (e) => {
   e.preventDefault();
-  runFromForm();
+  await runFromForm();
   if (!dirty && matchMedia('(max-width:680px)').matches)
     $('plot-title').scrollIntoView({ block: 'start' });
 });
 $('mode').addEventListener('change', () => {
+  if ($('mode').value === 'sampled' && Number($('shots').value) === DEFAULT.shots)
+    $('shots').value = 125000;
   configure($('mode').value);
   runFromForm();
 });
 $('reset').addEventListener('click', () => {
   setValues(DEFAULT);
+  setSampling();
+  if ($('mode').value === 'sampled') $('shots').value = 125000;
   $('control').value = 'analysis_mrad';
   $('view').value = 'Y';
   $('run-note').value = '';
@@ -415,7 +524,7 @@ $('file').addEventListener('change', async () => {
   try {
     if (file.size > 2e6) throw Error('Choose a run JSON smaller than 2 MB.');
     const json = JSON.parse(await file.text());
-    if (request === loadSequence) openRecord(json);
+    if (request === loadSequence) await openRecord(json);
   } catch (e) {
     message('file-error', 'Could not open this run. ' + e.message);
   }
@@ -429,6 +538,19 @@ $('source-json').addEventListener('click', () => {
       filename(openedSource.name) + '-original.json',
     );
 });
+for (const [button, columns, rows] of [
+  ['counts-csv', 'count_columns', 'counts'],
+  ['reps-csv', 'repeat_columns', 'reps'],
+]) {
+  $(button).addEventListener('click', () => {
+    if (!dirty && current.sampling)
+      download(
+        syntheticCsv(result[columns], result[rows], current.sampling.seed),
+        'text/csv',
+        'synthetic-' + rows + '-seed-' + current.sampling.seed + '.csv',
+      );
+  });
+}
 for (const k of ['json', 'csv']) $(k).addEventListener('click', () => save(k));
 $('repo-save').addEventListener('click', () => save('repo'));
 $('close-dialog').addEventListener('click', () => $('repository-dialog').close());
@@ -450,7 +572,7 @@ async function openShared(filename) {
   const response = await fetch('runs/' + encodeURIComponent(filename));
   if (!response.ok) throw Error('File unavailable.');
   const data = await response.json();
-  if (request === loadSequence) openRecord(data, filename);
+  if (request === loadSequence) await openRecord(data, filename);
 }
 async function library() {
   let files,
