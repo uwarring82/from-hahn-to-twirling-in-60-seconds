@@ -6,7 +6,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 - Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and a transverse-drive control. The review also explains how to interpret a flip count in a dark-matter search.
 
-- Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling.
+- Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling. The rink analogy now connects gate errors in a processor with candidate counts in a dark-matter search.
 - Linked the team’s theory questions to dedicated issues for the unitarity shot budget (#7) and auxiliary-record efficiency (#8). Issues #2–#4 now carry the time estimates and expected results from `TEAM.md`.
 - The lead figure now shows signed Y and transverse contrast by frame and after pooling. Conditional Y is the primary statistic; the X comparison remains a refocusing control.
 - Added experimental parameter flags, a scan that follows the selected interrogation time, and branch counts and Y uncertainty in the parameter record.
