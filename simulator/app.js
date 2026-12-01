@@ -1,9 +1,25 @@
-import { DEFAULT, LIMITS, MODES, FORMAT, MODEL, readRecord, simulate, csv } from './model.js';
+import {
+  DEFAULT,
+  LIMITS,
+  MODES,
+  FORMAT,
+  MODEL,
+  MODEL_VERSION,
+  readRecord,
+  simulate,
+  csv,
+} from './model.js';
+import { comparePredictions } from './replay.js';
 import { paintChart } from './chart.js';
 
 const $ = (id) => document.getElementById(id);
 const REPO = 'https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds';
-const starters = ['reference-sweep.json', 'one-shift-budget.json', 'mirror-mismatch.json'];
+const starters = [
+  'reference-sweep.json',
+  'one-shift-budget.json',
+  'mirror-mismatch.json',
+  'rf-history-example.json',
+];
 const help = {
   sweep: 'Scan 101 detunings from zero to half a turn.',
   waits: 'Compare 100, 200, 400 and 800 µs waits near mid-fringe.',
@@ -15,6 +31,7 @@ const titles = {
   phases: 'Phase injection response',
 };
 const requestedRun = new URL(location.href).searchParams.get('run');
+let openedSource = null;
 let current,
   result,
   dirty = false,
@@ -68,7 +85,7 @@ function configure(mode) {
   $('detuning_hz').disabled = sweep;
   $('control-field').hidden = mode !== 'phases';
   $('mode-help').textContent = help[mode];
-  $('shots-label').textContent = sweep ? 'Shots per arm' : 'Shots per cell';
+  $('shots-label').textContent = sweep ? 'Shots per comparison' : 'Shots per cell';
 }
 function metric(label, value, unit = '') {
   const card = element('div', ''),
@@ -97,7 +114,11 @@ function metrics() {
     return [
       metric('Ramsey intercept', format(s.ramsey.intercept * 1000, 2), 'mrad'),
       metric('Tagged intercept', format(s.tagged.intercept * 1000, 2), 'mrad'),
-      metric('Difference · 1 SE', format(s.difference.intercept_se * 1000, 2), 'mrad'),
+      metric(
+        'Tagged − Ramsey',
+        format(s.difference.intercept * 1000, 2),
+        '± ' + format(s.difference.intercept_se * 1000, 2) + ' mrad (1 SE)',
+      ),
     ];
   return [
     metric('Ramsey slope', format(s.ramsey.slope, 2), 'Hz/rad'),
@@ -112,6 +133,32 @@ function render() {
   $('plot-title').textContent = titles[current.mode];
   $('view-field').hidden = current.mode !== 'sweep';
   $('view').value = current.view;
+  const settings = current.settings;
+  const fit = result.summary;
+  message(
+    'wait-slopes',
+    current.mode === 'waits'
+      ? 'Fitted detuning (1 SE): Ramsey ' +
+          format(fit.ramsey.slope, 2) +
+          ' ± ' +
+          format(fit.ramsey.slope_se, 2) +
+          ' Hz · Tagged ' +
+          format(fit.tagged.slope, 2) +
+          ' ± ' +
+          format(fit.tagged.slope_se, 2) +
+          ' Hz.'
+      : '',
+  );
+  $('budget-caption').hidden = !(
+    current.mode === 'waits' &&
+    [
+      settings.analysis_mrad,
+      settings.analysis_i_mrad,
+      settings.mirror_mrad,
+      settings.history_mrad,
+      settings.detuning_hz,
+    ].every((v) => v === 0)
+  );
   chart();
   $('metrics').replaceChildren(...metrics());
   $('row-count').textContent = result.rows.length + ' rows';
@@ -129,7 +176,7 @@ function render() {
   const p = current.settings,
     maxWait = current.mode === 'waits' ? 800 : p.wait_us;
   $('status').textContent =
-    2 * Math.PI * p.jitter_hz * (maxWait * 1e-6 + 1 / (p.rabi_khz * 1000)) > 4
+    2 * Math.PI * p.jitter_hz * ((maxWait + 2 * p.gap_us) * 1e-6 + 1 / (p.rabi_khz * 1000)) > 4
       ? 'High jitter × duration. Check quadrature convergence before using these predictions.'
       : 'Run complete · 24-node jitter average';
   if (current.mode === 'waits' && Math.abs(2 * Math.PI * p.detuning_hz * 800e-6) > 0.3)
@@ -157,6 +204,7 @@ function runFromForm() {
     current = {
       format: FORMAT,
       model_revision: MODEL,
+      model_version: MODEL_VERSION,
       mode,
       view: $('view').value,
       control,
@@ -165,6 +213,8 @@ function runFromForm() {
       saved_at: new Date().toISOString(),
     };
     result = next;
+    openedSource = null;
+    $('replay').hidden = true;
     idSuffix = suffix();
     $('run-name').value = name;
     markDirty(false);
@@ -175,35 +225,103 @@ function runFromForm() {
   }
 }
 function openRecord(data, filename = null) {
-  const next = readRecord(data),
-    computed = simulate(next.mode, next.settings, next.control);
+  const next = readRecord(data);
+  openedSource = data;
   current = next;
-  result = computed;
   idSuffix = suffix();
   setValues(next.settings);
   $('mode').value = next.mode;
   $('control').value = next.control;
+  $('view').value = next.view;
   configure(next.mode);
   $('run-name').value = next.name;
+  $('run-note').value = next.note;
+  $('replay').hidden = false;
+  $('replay').open = true;
+  $('replay-models').textContent =
+    'Saved ' +
+    next.saved_at.slice(0, 10) +
+    ' with model ' +
+    next.model_version +
+    ' (' +
+    next.model_revision.slice(0, 7) +
+    '). Current model ' +
+    MODEL_VERSION +
+    ' (' +
+    MODEL.slice(0, 7) +
+    ').';
+  $('replay-drift').replaceChildren();
+  message('file-error', '');
+  message('save-status', '');
+  runLocation(filename);
+  let computed;
+  try {
+    computed = simulate(next.mode, next.settings, next.control);
+  } catch (e) {
+    result = undefined;
+    markDirty(true);
+    $('plot-title').textContent = titles[next.mode];
+    for (const id of ['chart', 'legend', 'metrics', 'readings']) $(id).replaceChildren();
+    $('budget-caption').hidden = true;
+    message('wait-slopes', '');
+    $('row-count').textContent = '';
+    $('status').textContent = 'Opened ' + next.name + '. ' + e.message;
+    $('replay-status').textContent =
+      'Recomputation unavailable. The original predictions are available in the recorded JSON.';
+    return;
+  }
+  result = computed;
   markDirty(false);
   render();
-  runLocation(filename);
-  message('file-error', '');
   $('status').textContent += ' · Opened ' + next.name;
-  message('save-status', '');
+  const drift = comparePredictions(next, computed);
+  $('replay-status').textContent =
+    drift.compared +
+    ' numerical values compared. ' +
+    (drift.hasRows ? 'Includes archived rows. ' : 'This compact record contains a summary only. ') +
+    (drift.unmatched ? drift.unmatched + ' values have no matching field or coordinate. ' : '') +
+    (drift.maxima.some((m) => m.delta > 0)
+      ? 'Largest absolute change in each unit:'
+      : 'All matched values agree exactly.');
+  const num = (x) => Number(x.toPrecision(9)).toString();
+  for (const item of drift.maxima.filter((m) => m.delta > 0)) {
+    $('replay-drift').append(
+      element(
+        'li',
+        item.field +
+          ' (' +
+          item.unit +
+          '): ' +
+          num(item.stored) +
+          ' → ' +
+          num(item.current) +
+          '; |Δ| = ' +
+          num(item.delta),
+      ),
+    );
+  }
 }
 function record(full) {
   if (dirty) throw Error('Run the changed settings before saving.');
   if (!$('run-name').value.trim()) throw Error('Enter a run name before saving.');
+  const { mode, control, view, settings } = current;
   const saved = {
-    ...current,
+    format: FORMAT,
+    model_version: MODEL_VERSION,
+    model_revision: MODEL,
+    mode,
+    control,
+    view,
+    settings,
     name: $('run-name').value.trim(),
+    note: $('run-note').value.trim(),
     saved_at: new Date().toISOString(),
     summary: result.summary,
   };
   if (full) saved.results = { columns: result.columns, rows: result.rows };
   return saved;
 }
+
 function filename(name) {
   const slug =
     name
@@ -279,6 +397,7 @@ $('reset').addEventListener('click', () => {
   setValues(DEFAULT);
   $('control').value = 'analysis_mrad';
   $('view').value = 'Y';
+  $('run-note').value = '';
   $('run-name').value = MODES[$('mode').value];
   runFromForm();
 });
@@ -301,6 +420,14 @@ $('file').addEventListener('change', async () => {
     message('file-error', 'Could not open this run. ' + e.message);
   }
   $('file').value = '';
+});
+$('source-json').addEventListener('click', () => {
+  if (openedSource)
+    download(
+      JSON.stringify(openedSource, null, 2) + '\n',
+      'application/json',
+      filename(openedSource.name) + '-original.json',
+    );
 });
 for (const k of ['json', 'csv']) $(k).addEventListener('click', () => save(k));
 $('repo-save').addEventListener('click', () => save('repo'));

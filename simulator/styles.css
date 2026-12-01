@@ -622,3 +622,18 @@ dialog textarea {
   border-top: 5px solid transparent;
   border-bottom: 5px solid transparent;
 }
+
+.replay-body {
+  padding: 0 16px 16px;
+  overflow-wrap: anywhere;
+}
+.replay-body p,
+.replay-body ul {
+  margin: 0 0 0.6em;
+}
+.replay-body ul:empty {
+  display: none;
+}
+.run-note {
+  flex: 1 1 230px;
+}

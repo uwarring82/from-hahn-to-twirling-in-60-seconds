@@ -1,5 +1,7 @@
-// MIT. Browser implementation of echo_twirl.py and sensing_pilot.py at 0f85145.
-export const MODEL = '0f8514501edac3d55f7ea1f590826eb174dfb469';
+// MIT. MODEL identifies the commit containing the reference physics and its tests.
+import { validateSnapshot } from './replay.js';
+export const MODEL = 'd5687bc696ece4427b8520e9df3637c62040f229';
+export const MODEL_VERSION = '1.1.0';
 export const FORMAT = 'hahn-twirl/run-v1';
 export const MODES = { sweep: 'Detuning sweep', waits: 'Wait scan', phases: 'Phase controls' };
 export const VIEWS = ['Y', 'X', 'contrast'];
@@ -263,8 +265,15 @@ export function simulate(mode, p, control = 'analysis_mrad') {
 }
 
 export function readRecord(data) {
-  if (!data || data.format !== FORMAT || data.model_revision !== MODEL)
-    throw Error('Choose a supported Hahn & Twirl v1 run JSON.');
+  if (!data || data.format !== FORMAT)
+    throw Error('Unsupported run format. Choose a Hahn & Twirl v1 JSON.');
+  if (typeof data.model_revision !== 'string' || !/^[a-f0-9]{40}$/i.test(data.model_revision))
+    throw Error('The recorded model commit is invalid.');
+  const version = data.model_version === undefined ? '1.0.0' : data.model_version;
+  if (typeof version !== 'string' || !/^1\.\d+\.\d+$/.test(version))
+    throw Error('The lab supports model versions in the 1.x family.');
+  if (data.note !== undefined && (typeof data.note !== 'string' || data.note.length > 400))
+    throw Error('A run note may contain up to 400 characters.');
   if (
     !Object.hasOwn(MODES, data.mode) ||
     !VIEWS.includes(data.view) ||
@@ -275,12 +284,19 @@ export function readRecord(data) {
     throw Error('A run name must contain 1–80 characters.');
   if (typeof data.saved_at !== 'string' || !Number.isFinite(Date.parse(data.saved_at)))
     throw Error('The run date is invalid.');
-  const inputs = { ...HISTORY_DEFAULTS, ...data.settings };
+  if (!data.settings || Object.keys(data.settings).some((key) => !Object.hasOwn(DEFAULT, key)))
+    throw Error('This run contains missing or unrecognised settings.');
+  const inputs = { ...(version === '1.0.0' ? HISTORY_DEFAULTS : {}), ...data.settings };
   const settings = Object.fromEntries(Object.keys(DEFAULT).map((k) => [k, inputs[k]]));
   validate(settings);
+  validateSnapshot(data);
   return {
     format: FORMAT,
-    model_revision: MODEL,
+    model_revision: data.model_revision,
+    model_version: version,
+    note: data.note ?? '',
+    summary: data.summary,
+    ...(data.results === undefined ? {} : { results: data.results }),
     name: data.name.trim(),
     saved_at: data.saved_at,
     mode: data.mode,

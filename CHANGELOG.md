@@ -4,6 +4,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added branch-specific readout phase and RF recovery to the pilot and lab. The wait scan reports the signed intercept difference and its uncertainty. Archived runs retain their recorded model and predictions for comparison with recalculations.
 - Added a browser simulation lab with detuning, wait and phase scans, downloadable results and a repository run collection.
 
 - Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and an analytic transverse-drive example. The review also explains how to interpret a flip count in a dark-matter search.

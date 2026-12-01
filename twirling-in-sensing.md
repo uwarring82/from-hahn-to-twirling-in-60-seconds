@@ -82,13 +82,38 @@ The small residual comes from unequal final X components of the finite-pulse bra
 
 At 200 µs, a +20 mrad step on the closing mirror gives **−15.92 Hz** apparent detuning at true zero in the finite-pulse model. The same step on the analyser gives ordinary Ramsey +15.91 Hz. A 1 Hz bias budget allows only about **1.26 mrad** of systematic differential mirror phase. An amplifier or RF switch could deliver a different phase after a short gap following preparation and after a dark wait. The model accepts the delivered phase as a parameter. Its value and dependence on prior pulse timing must be measured. Use `--mirror-phase 0.020` with `--analysis-phase 0` to simulate the mirror step. The CSV scan and its nominal null use the matched-mirror detuning grid.
 
-[Run the detuning sweep, four-wait scan or five-point phase controls in your browser](simulator.html?run=one-shift-budget.json). The simulation lab exports a JSON snapshot and numerical CSV, and can prepare a run for the repository.
+**The two branches reach the analyser with different RF histories.** On I the analysis π/2 follows the dark wait. On X it follows the closing π pulse after a short gap. Padding I with RF off equalises elapsed time but still leaves a long off-time before analysis. The common φ₀ used above is therefore an experimental assumption. Write aᵢ and aₓ for the phases added at readout and Δθ for the delivered mirror mismatch. For ideal flips with negligible guard gaps the two spin angles are φ + aᵢ and −φ + 2Δθ + aₓ. Near mid-fringe the inferred tagged phase is
+
+**φ + (aᵢ − aₓ)/2 − Δθ.**
+
+Ordinary Ramsey reads φ + aᵢ. If the transient appears only on I and the mirrors agree, tagging halves its bias. A mirror mismatch can reinforce or cancel the residual. With the default finite pulses, at zero detuning and T = 200 µs, the lab gives the following tagged readings. Set the common terminal phase to aₓ and the extra I terminal phase to aᵢ − aₓ.
+
+| aᵢ (mrad) | aₓ (mrad) | Apparent tagged detuning (Hz) |
+|---:|---:|---:|
+| 20 | 20 | −0.00013 |
+| 20 | 0 | +7.96 |
+| 0 | 20 | −7.96 |
+| 40 | 0 | +15.92 |
+
+A 1 Hz bias allowance corresponds to 2.51 mrad of branch-differential terminal phase *if the mirrors agree*. When both errors are present, the allowance applies to their signed combination. A small tagged intercept by itself cannot bound either error.
+
+**An off-time model for the wait scan.** Let the delivered RF azimuth relative to its settled value be h(t) = A exp(−t/τ) at the start of each pulse, where t is the interval since RF switch-off. The preparation follows a long idle and defines zero. A positive physical analyser azimuth subtracts from the observed spin angle. The model uses a free guard g at each end of the sequence, includes detuning during these guards and during the mirrors, and treats preparation and analysis as ideal rotations. The off-times below specify the illustrative timing without RF-off pulse-width padding.
+
+| Sequence | Before opening mirror | Before closing mirror | Before analysis |
+|---|---:|---:|---:|
+| I / ordinary Ramsey | — | — | T + 2g |
+| X | g | T | g |
+| Echo | T/2 + g | T/2 | g |
+
+For illustration, take A = +20 mrad, τ = 150 µs and g = 5 µs at zero true detuning. After per-wait gain calibration, a straight-line fit over 100–800 µs gives apparent slopes +1.86 Hz (Ramsey) and +3.12 Hz (tagged). The nonlinear pulse response projects partly onto the fitted slope. The gains use a ±1 Hz dither with the same RF history at each wait and the programmed phase offsets set to zero. Reproduce with `python sensing_pilot.py --history-amplitude 0.020 --history-tau 0.000150 --pulse-gap 0.000005`. The transient parameters are illustrative. [Open this RF-history run](simulator.html?run=rf-history-example.json) · [Open the zero-offset precision budget](simulator.html?run=one-shift-budget.json)
 
 #### The one-shift bias measurement
 
-**First take data with both programmed phase offsets at zero.** Interleave ordinary phase-cycled Ramsey (±Y) and tagged I/X at T = 100, 200, 400 and 800 µs. Balance method, wait and polarity or branch within each short time block. Time-stamp the shots and record the preceding RF off-times, phase words, outcome and complete cycle length. Measure each method’s signed detuning slope and contrast at each wait using a small symmetric dither. Use this calibration for the gain only, so the natural zero survives. Plot the resulting phase in radians against T, with both individual fits and the paired method difference.
+**Measure the microwave phase before taking ion data.** On a phase-referenced pickup, replay the actual preparation, both mirror slots and the analysis pulse for each branch and wait, including padding. Measure phase during the driven portion of each pulse over the relevant off-times, with repeats to estimate uncertainty. Use the measured phases or a fitted recovery curve to predict aᵢ(T), aₓ(T) and Δθ(T), and check the prediction at a held-out gap. A single exponential is useful only over the range the pickup supports. Compare the predicted signed residual with the bias budget. A matched-history identity on I is another control if its own pulse-area and phase errors are characterised.
 
-Near mid-fringe, fit phase = a + 2πfT. For a common detuning and stable pulse phases, a is the effective terminal phase in Ramsey and the effective residual in tagged I/X. Allow a common detuning per time block or fit the paired difference at each wait, with a free differential slope. Interleaving suppresses drift shared within a block. Check block-to-block scatter, pulse-history dependence and curvature. A mirror phase proportional to T is indistinguishable from detuning in the tagged slope alone. Repeat a fixed T with a different RF off-time history, or measure the delivered microwave phase independently, before assigning such a slope to the ion. If excursions leave the linear fringe, fit the binomial fringe response with the measured contrasts.
+**First take ion data with programmed offsets at zero.** Interleave ordinary phase-cycled Ramsey (±Y) and tagged I/X at T = 100, 200, 400 and 800 µs. Balance method, wait and polarity or branch within each short time block. Time-stamp shots and retain RF off-times, phase words, outcome and complete cycle length. Measure each method’s signed detuning slope and contrast at each wait with a small symmetric dither. Use this calibration for gain only, so the natural zero survives.
+
+Near mid-fringe, fit phase = a + 2πfT for both methods and their paired difference, allowing common detuning drift per time block and a free differential slope. Plot residuals against T and repeat a fixed T with a different RF history. For stable pulse phases the tagged intercept measures (aᵢ − aₓ)/2 − Δθ. Any component linear in T is degenerate with detuning in a single fitted slope. Ramsey carries the full variation of aᵢ(T), while tagged I/X carries half the terminal difference and the full mirror term. Compare the raw fits with fits including the pickup-derived phases at the recorded off-times, propagating pickup uncertainty. If a slope changes with RF history or the pickup cannot resolve the budget, report the remaining ambiguity. For excursions beyond the local linear fringe, fit the binomial response with measured contrasts.
 
 **Shot allocation.** A cell is one method at one wait and includes both polarities or frame branches. These forecasts use the default contrast, jitter and finite pulses. Each intercept and the method difference have their own freely fitted slope. Uncertainties are one projection-noise standard error. Measure the actual cycle time before choosing the budget.
 
@@ -97,7 +122,7 @@ Near mid-fringe, fit phase = a + 2πfT. For a common detuning and stable pulse p
 | 125,000 | 1 million | 2.62 mrad | 3.70 mrad | 1 h 23 min |
 | 1 million | 8 million | 0.93 mrad | 1.31 mrad | 11 h 7 min |
 
-The example times exclude calibration, injections, servo time and interruptions. Start with the one-million-shot scan and retain balanced blocks if time runs short. The larger allocation shows what milliradian precision costs. Run `python sensing_pilot.py` for the default forecast or `python sensing_pilot.py --shots-per-cell 1000000` for the second row. Both print the four phase uncertainties, the fitted intercepts and the slopes. [Forecast and weighted fit](sensing_pilot.py)
+Both intercepts in the zero-offset run are zero by construction. The table forecasts statistical precision. The example times exclude calibration, injections, servo time and interruptions. Start with the one-million-shot scan and retain balanced blocks if time runs short. The larger allocation shows what milliradian precision costs. Run `python sensing_pilot.py` for the default forecast or `python sensing_pilot.py --shots-per-cell 1000000` for the second row. Both print the four phase uncertainties, the fitted intercepts and the slopes. [Forecast and weighted fit](sensing_pilot.py)
 
 **Controls after the unperturbed scan.** At 200 µs take five phase settings (−50, −25, 0, +25, +50 mrad) in shuffled, balanced blocks. Scan the common terminal phase and the closing-mirror phase separately. Plot inferred Hz against the programmed phase and fit a slope with an interval. The local ideal slopes for (Ramsey, tagged) in Hz/rad are approximately (+796, 0) for the terminal phase and (0, −796) for the closing mirror. Allocate and report shots for each scan separately. For scale, in the earlier two-sign, two-method design, 40,000 total shots give a tagged +50 minus −50 mrad difference with a 1σ uncertainty of 11.9 Hz. One million give 2.39 Hz. These are uncertainties on a *difference of two settings*. The programmed slopes check the wiring and analysis. The unperturbed intercepts establish what bias is present.
 

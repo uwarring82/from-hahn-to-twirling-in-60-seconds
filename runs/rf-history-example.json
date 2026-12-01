@@ -1,0 +1,87 @@
+{
+  "format": "hahn-twirl/run-v1",
+  "model_version": "1.1.0",
+  "model_revision": "d5687bc696ece4427b8520e9df3637c62040f229",
+  "name": "RF recovery across four waits",
+  "note": "Illustrative off-time transient at zero detuning. A = +20 mrad, τ = 150 µs, guard gaps = 5 µs. Does the apparent slope survive per-wait gain calibration?",
+  "saved_at": "2026-12-01T06:07:33.937Z",
+  "mode": "waits",
+  "control": "analysis_mrad",
+  "view": "Y",
+  "settings": {
+    "wait_us": 200,
+    "rabi_khz": 50,
+    "area_error_pct": 1,
+    "jitter_hz": 100,
+    "contrast_pct": 95,
+    "shots": 125000,
+    "closing": 1,
+    "analysis_mrad": 0,
+    "mirror_mrad": 0,
+    "analysis_i_mrad": 0,
+    "history_mrad": 20,
+    "history_tau_us": 150,
+    "gap_us": 5,
+    "detuning_hz": 0
+  },
+  "summary": {
+    "ramsey": {
+      "intercept": -0.008087779001285657,
+      "slope": 1.8596068218032993,
+      "intercept_se": 0.0024496872494238243,
+      "slope_se": 0.92665905116771
+    },
+    "tagged": {
+      "intercept": 0.015532534296140276,
+      "slope": 3.1150237778154994,
+      "intercept_se": 0.002619299313373546,
+      "slope_se": 0.9600273156765847
+    },
+    "difference": {
+      "intercept": 0.02339735525192065,
+      "slope": 1.3229834874242261,
+      "intercept_se": 0.0035879002610392304,
+      "slope_se": 1.334686748511234
+    },
+    "total_shots": 1000000
+  },
+  "results": {
+    "columns": [
+      "wait_us",
+      "ramsey_mrad",
+      "ramsey_se_mrad",
+      "tagged_mrad",
+      "tagged_se_mrad"
+    ],
+    "rows": [
+      [
+        100,
+        -8.733092975094085,
+        2.7131141460325563,
+        13.950698215389885,
+        2.986956390731204
+      ],
+      [
+        200,
+        -4.697124474781771,
+        2.8603115645855963,
+        21.295587206629676,
+        3.0033810152287903
+      ],
+      [
+        400,
+        -1.2683387800900072,
+        3.0026772280297043,
+        27.018216713625225,
+        3.074849107273021
+      ],
+      [
+        800,
+        -0.08921679906919751,
+        3.3471351885873477,
+        28.96148598276034,
+        3.380541120827638
+      ]
+    ]
+  }
+}

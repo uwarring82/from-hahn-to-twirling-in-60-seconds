@@ -102,3 +102,7 @@ Claude reviewed the sensing note for Ulrich Warring, ran the 11 tests then prese
 | Loretz et al. | Physical Review X **5**, 021009 (2015), on spurious harmonics in finite-width multipulse sensing. [APS record and DOI](https://journals.aps.org/prx/abstract/10.1103/PhysRevX.5.021009) |
 
 The follow-up review of `0ae140e` reproduced all 15 then-current tests and closed the five findings. The reviewer derived the full-strength mirror-mismatch leakage and proposed an unperturbed wait scan. The model now rotates the closing pulse about its own azimuth and forecasts the precision of the fitted phase intercepts. The microwave off-time dependence is an experimental question. [Updated sensing pilot](twirling-in-sensing.md#the-one-shift-bias-measurement)
+
+## Simulation lab review of `a3f0cbd`, 1 December 2026
+
+Claude (Anthropic), reviewing for Ulrich Warring, identified the branch-dependent analysis-pulse history and derived the half-weight terminal-phase leakage. The finite-pulse model reproduces +7.96 Hz for a 20 mrad terminal shift on I alone and −7.96 Hz on X alone at 200 µs. The pickup measurement in the revised pilot is needed to determine whether this bias occurs in the apparatus. The lab now compares archived predictions with new calculations while preserving their source commits. [Pilot protocol](twirling-in-sensing.md#the-one-shift-bias-measurement) · [RF-history example](simulator.html?run=rf-history-example.json)

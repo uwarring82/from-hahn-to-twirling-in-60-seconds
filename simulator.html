@@ -72,7 +72,7 @@
                 ></label
               >
               <label class="field"
-                ><span id="shots-label">Shots per arm</span
+                ><span id="shots-label">Shots per comparison</span
                 ><span class="input"><input id="shots" type="number" step="1" required /></span
               ></label>
               <label class="field" id="detuning-field" hidden
@@ -82,6 +82,7 @@
                 ></label
               >
             </div>
+            <p class="field-note">Tagged shots are split between I and X.</p>
             <label class="field wide" id="control-field" hidden
               >Stepped phase<select id="control"
                 ><option value="analysis_mrad">Terminal analysis phase</option
@@ -89,10 +90,10 @@
               ></label
             >
             <details id="pulse-controls"
-              ><summary>Pulse and readout phases</summary
+              ><summary>Pulse phases and RF history</summary
               ><div class="fields detail-fields">
                 <label class="field"
-                  >Analysis phase
+                  >Common terminal phase
                   <span class="input"
                     ><input id="analysis_mrad" type="number" step="any" required /><span
                       >mrad</span
@@ -105,6 +106,15 @@
                     ><input id="mirror_mrad" type="number" step="any" required /><span>mrad</span></span
                   ></label
                 >
+                <label class="field">Extra I terminal phase
+                  <span class="input"><input id="analysis_i_mrad" type="number" step="any" required /><span>mrad</span></span></label>
+                <label class="field">RF transient amplitude
+                  <span class="input"><input id="history_mrad" type="number" step="any" required /><span>mrad</span></span></label>
+                <label class="field">RF recovery time
+                  <span class="input"><input id="history_tau_us" type="number" step="any" required /><span>µs</span></span></label>
+                <label class="field">Guard gap at each end
+                  <span class="input"><input id="gap_us" type="number" step="any" required /><span>µs</span></span></label>
+                <p class="field-note wide">The extra I phase also acts on ordinary Ramsey. The RF transient shifts each pulse axis according to its preceding off-time. Preparation uses the settled phase.</p>
                 <label class="field wide"
                   >Closing pulse<select id="closing"
                     ><option value="1">Same drive phase</option
@@ -140,6 +150,16 @@
             <div id="legend" class="legend"></div>
           </div>
           <div class="metrics" id="metrics"></div>
+          <p id="wait-slopes" class="field-note" hidden></p>
+          <p id="budget-caption" class="field-note" hidden>Precision budget. The phase offsets and true detuning are set to zero, which fixes both predicted intercepts at zero.</p>
+          <details id="replay" class="panel data" hidden>
+            <summary>Saved run comparison</summary>
+            <div class="replay-body">
+              <p id="replay-models"></p><p id="replay-status" role="status"></p>
+              <ul id="replay-drift"></ul>
+              <button type="button" class="button secondary" id="source-json">Download original record</button>
+            </div>
+          </details>
           <details class="panel data"
             ><summary>Numerical results <span id="row-count"></span></summary
             ><div class="table-wrap" tabindex="0"><table id="readings"></table></div
@@ -154,6 +174,7 @@
         <label class="field run-name"
           >Run name<input id="run-name" maxlength="80" required placeholder="Name this run"
         /></label>
+        <label class="field run-note">Run note (optional)<input id="run-note" maxlength="400" placeholder="Question or hardware assumption" /></label>
         <div class="save-actions"
           ><button class="button secondary" id="json">Download JSON</button
           ><button class="button secondary" id="csv">Download CSV</button

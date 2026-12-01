@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { DEFAULT, simulate, vectors, readRecord, csv } from './simulator/model.js';
+import { comparePredictions } from './simulator/replay.js';
+import { MODEL, MODEL_VERSION, DEFAULT, simulate, vectors, readRecord, csv } from './simulator/model.js';
 
 function close(value, expected, tolerance = 1e-10) {
   assert.ok(Math.abs(value - expected) <= tolerance, `${value} differs from ${expected}`);
@@ -79,29 +80,72 @@ test('five-point terminal and mirror calibrations reproduce both fitted gains', 
   }
 });
 
-test('compact archive and personal snapshots reproduce identical rows after reopening', () => {
+test('archives retain provenance and report numerical drift on replay', (t) => {
   const dir = new URL('./runs/', import.meta.url);
   for (const filename of readdirSync(dir).filter((n) => n.endsWith('.json') && n !== 'catalog.json')) {
     const stored = JSON.parse(file('./runs/' + filename)),
       run = readRecord(stored);
     const result = simulate(run.mode, run.settings, run.control);
-    // Compare with a tolerance so runs from other JS engines can join the collection.
-    function sameNumbers(a, b) {
-      if (typeof b === 'number') return close(a, b, 1e-8 * Math.max(1, Math.abs(b)));
-      for (const key of Object.keys(b)) sameNumbers(a[key], b[key]);
-    }
-    sameNumbers(stored.summary, result.summary);
-    const full = JSON.parse(JSON.stringify({ ...run, summary: result.summary, results: result }));
+    assert.equal(run.model_revision, stored.model_revision);
+    assert.deepEqual(run.summary, stored.summary);
+    const drift = comparePredictions(run, result);
+    assert.ok(drift.compared > 0);
+    t.diagnostic(filename + ' ' + JSON.stringify(drift.maxima.map(({ unit, delta }) => [unit, delta])));
+    const full = {
+      ...run,
+      model_version: MODEL_VERSION,
+      model_revision: MODEL,
+      summary: result.summary,
+      results: { columns: result.columns, rows: result.rows },
+    };
     const restored = readRecord(full);
     assert.deepEqual(simulate(restored.mode, restored.settings, restored.control).rows, result.rows);
   }
 });
+test('legacy inputs migrate without mutating the source; differences include archived rows', () => {
+  const saved = JSON.parse(file('./runs/reference-sweep.json'));
+  saved.model_revision = 'f'.repeat(40);
+  const old = structuredClone(saved);
+  const run = readRecord(saved);
+  assert.equal(run.model_version, '1.0.0');
+  assert.equal(run.settings.history_mrad, 0);
+  assert.deepEqual(saved, old);
+  const result = simulate(run.mode, run.settings, run.control);
+  const testRun = {
+    ...saved,
+    note: 'test at τ = 150 µs',
+    summary: { ...saved.summary, echo_x: 0.2, retired: 1 },
+    results: {
+      columns: ['detuning_hz', 'branch_i_y'],
+      rows: [
+        [result.rows[50][0], 5],
+        [-123, 19],
+      ],
+    },
+  };
+  const migrated = readRecord(testRun);
+  assert.equal(migrated.note, testRun.note);
+  const diff = comparePredictions(migrated, result);
+  const largest = diff.maxima.find((m) => m.unit === 'dimensionless');
+  close(largest.delta, 5 - result.rows[50][8]);
+  assert.equal(largest.stored, 5);
+  assert.match(largest.field, /branch_i_y at detuning_hz = 1250/);
+  assert.equal(diff.unmatched, 1 + 1 + 101 * 12 - 1);
+  assert.equal(comparePredictions(run, result).hasRows, false);
+  assert.equal(migrated.model_revision, 'f'.repeat(40));
+});
+
 test('invalid input, incompatible records and unobservable calibrations fail explicitly', () => {
   const run = JSON.parse(file('./runs/reference-sweep.json'));
   for (const bad of [
     { format: 'other' },
     { model_revision: 'other' },
     { name: '' },
+    { note: 'x'.repeat(401) },
+    { model_version: '2.0.0' },
+    { model_version: '1.1.0' }, // new model records must supply their history settings
+    { summary: { echo_x: null } },
+    { results: { columns: ['wait_us', 'y'], rows: [[2, 'x']] } },
     { settings: { ...DEFAULT, shots: 1.5 } },
   ])
     assert.throws(() => readRecord({ ...run, ...bad }));
@@ -128,4 +172,23 @@ test('independent terminals and RF recovery follow the Python pilot', () => {
   close(summary.ramsey.slope, 1.86, 0.001);
   close(summary.tagged.slope, 3.115, 0.001);
   close(summary.difference.intercept * 1000, 23.397, 0.001);
+});
+
+test('finite RF pulses and nonzero guard times match Python on all three sequences', () => {
+  const v = vectors(637.25, {
+    ...DEFAULT,
+    wait_us: 320,
+    history_mrad: 20,
+    history_tau_us: 150,
+    gap_us: 5,
+    mirror_mrad: 13,
+    analysis_mrad: -8,
+    analysis_i_mrad: 26,
+    closing: -1,
+  });
+  const expected = [
+    0.9489299846544812, 0.036775719907245985, -0.025229761506489746, 0.2153260546387695,
+    0.9045201151265313, 0, 0.27033100758414597, -0.8920938184220338, -0.0015763484410756846,
+  ];
+  [...v.echo, ...v.i, ...v.x].forEach((value, i) => close(value, expected[i]));
 });
