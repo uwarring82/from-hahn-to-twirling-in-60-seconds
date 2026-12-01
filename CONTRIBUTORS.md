@@ -23,6 +23,8 @@ Ulrich Warring suggested introducing the two protocols through everyday experien
 
 Claude is a tool and not an author. It cannot take responsibility for the work, and it is therefore not listed in `CITATION.cff` or `codemeta.json`. Commits made in the session are authored as `Claude <noreply@anthropic.com>` and carry a `Co-Authored-By` trailer, so the provenance is visible in the history.
 
+OpenAI Codex implemented the CI and run-reuse handoff, exercised the sign and catalogue regressions, and tested the offline refit from an exported synthetic acquisition.
+
 ### What Claude did
 
 - **Review.** Read all four files of version 0.1.0, ran the simulation, and recomputed every number quoted in the README and the perspective. Checked the algebra of the channel twirl (phase-flip probability sin²(φ/2)), the null position, the projection-noise estimate and the order-reversal scaling εδT²/4, the last one numerically with the model propagator.

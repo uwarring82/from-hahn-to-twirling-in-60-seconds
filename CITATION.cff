@@ -13,15 +13,17 @@ abstract: >-
   transition of a single 25Mg+ ion. For a static detuning the echo rephases the
   spin, the pooled twirl shows a contrast zero and a phase-reversed revival,
   and conditioning on the recorded frame bit recovers opposite fringes at the
-  pooled zero. All numbers are model predictions with illustrative parameters;
-  the repository contains no measured data.
+  pooled zero. A JavaScript lab replays archived predictions and draws seeded
+  synthetic single-ion counts. It fits paired Ramsey and tagged phase intercepts
+  and can use a supplied fluorescence calibration. The reference runs use
+  illustrative parameters and contain no experimental acquisitions.
 authors:
   - family-names: Warring
     given-names: Ulrich
     affiliation: "Physikalisches Institut, Albert-Ludwigs-Universität Freiburg"
 version: "0.3.0-dev.1"
 repository-code: "https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds"
-url: "https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds"
+url: "https://uwarring82.github.io/from-hahn-to-twirling-in-60-seconds/simulator.html"
 license:
   - MIT
   - CC-BY-4.0
@@ -36,3 +38,5 @@ keywords:
   - trapped ions
   - magnesium ion
   - open quantum systems
+  - synthetic single-ion counts
+  - reproducible simulation

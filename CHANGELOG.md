@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added scientific CI, built-site replay checks, a [versioned run schema and CSV guide](run-format.md), and an offline refit from exported counts. Shared histogram inputs record their detection window and reuse terms.
+
 - Added seeded synthetic pilot acquisitions, measured fluorescence calibration, paired block drift and a repeated statistical decision with a zero-bias reference.
 - Added branch-specific readout phase and RF recovery to the pilot and lab. The wait scan reports the signed intercept difference and its uncertainty. Archived runs retain their recorded model and predictions for comparison with recalculations.
 - Added a browser simulation lab with detuning, wait and phase scans, downloadable results and a repository run collection.

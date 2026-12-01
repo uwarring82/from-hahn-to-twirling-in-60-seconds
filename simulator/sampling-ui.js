@@ -27,6 +27,8 @@ function readCalibration() {
   return {
     source: $('cal-source').value.trim(),
     threshold: $('cal-threshold').valueAsNumber,
+    ...($('cal-window').value ? { window_us: $('cal-window').valueAsNumber } : {}),
+    ...($('cal-terms').value.trim() ? { reuse_terms: $('cal-terms').value.trim() } : {}),
     bins: parseHistogram($('cal-bins').value),
   };
 }
@@ -46,6 +48,8 @@ export function setSampling(s = SAMPLE_DEFAULT) {
   $('detector-mode').value = c ? 'measured' : 'ideal';
   $('cal-source').value = c?.source ?? '';
   $('cal-threshold').value = c?.threshold ?? '';
+  $('cal-window').value = c?.window_us ?? '';
+  $('cal-terms').value = c?.reuse_terms ?? '';
   $('cal-bins').value = c
     ? [
         'photons,bright,dark' + (c.bins[0].length === 5 ? ',x_bright,x_dark' : ''),

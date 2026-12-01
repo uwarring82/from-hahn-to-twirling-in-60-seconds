@@ -442,6 +442,9 @@ function save(kind) {
       file =
         data.data_kind === 'synthetic' && !slug.startsWith('synthetic-') ? 'synthetic-' + slug : slug;
     if (kind === 'repo') {
+      const calibration = data.sampling?.calibration;
+      if (calibration && (!calibration.window_us || !calibration.reuse_terms))
+        throw Error('Add the detection window and histogram reuse terms, then run again before sharing.');
       const json = JSON.stringify(data, null, 2) + '\n',
         url = new URL(REPO + '/new/main/runs');
       url.searchParams.set('filename', file + '.json');
