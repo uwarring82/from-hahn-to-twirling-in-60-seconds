@@ -4,7 +4,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
-- Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and a transverse-drive control.
+- Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and a transverse-drive control. The review also explains how to interpret a flip count in a dark-matter search.
 
 - Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling.
 - Linked the team’s theory questions to dedicated issues for the unitarity shot budget (#7) and auxiliary-record efficiency (#8). Issues #2–#4 now carry the time estimates and expected results from `TEAM.md`.
