@@ -28,6 +28,8 @@ A recent theoretical benchmark probabilistically surrounds deterministic DD with
 
 The companion [review of twirling in sensing](twirling-in-sensing.md) compares branch-resolved Ramsey with phase cycling, correlation spectroscopy and phase-insensitive displacement sensing. It gives the magnetic-field conversion at the published bias, the cost of flip counting and a test for a common analysis-phase error.
 
+[Explore the finite-pulse model in the simulation lab](simulator.html).
+
 ### Proposed measurement
 
 Write H = ℏδZ/2 and φ = δT. Prepare +X and compare two experiments with the optical probe off. The echo composes the +H and −H propagators for T/2 each and restores the analysis frame. Their product is identity. The channel twirl chooses I or X fairly, brackets the free interval with that operation and its inverse, and pools outcomes. Acting on transverse coherence, the pooled map multiplies by cos φ. The two branches individually give exp(±iφ). The ideal contrast is ∣cos φ∣; measuring signed quadratures retains the phase reversal. The average Hamiltonian of the two signs is zero in both constructions as an algebraic statement. Exponentiation and taking the channel average give different physical predictions. With noncommuting terms, the leading time average also ceases to specify the exact echo propagator.

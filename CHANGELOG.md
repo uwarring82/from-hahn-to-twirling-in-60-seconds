@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added a browser simulation lab with detuning, wait and phase scans, downloadable results and a repository run collection.
+
 - Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and an analytic transverse-drive example. The review also explains how to interpret a flip count in a dark-matter search.
 
 - Modelled relative mirror azimuth and added a one-shift sensing plan with a four-wait phase fit, an autobalanced Ramsey comparator and explicit shot allocations.

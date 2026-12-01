@@ -1,0 +1,42 @@
+{
+  "format": "hahn-twirl/run-v1",
+  "model_revision": "0f8514501edac3d55f7ea1f590826eb174dfb469",
+  "name": "Mirror mismatch",
+  "saved_at": "2026-12-01T05:40:52.458Z",
+  "mode": "phases",
+  "control": "mirror_mrad",
+  "view": "Y",
+  "settings": {
+    "wait_us": 200,
+    "rabi_khz": 50,
+    "area_error_pct": 1,
+    "jitter_hz": 100,
+    "contrast_pct": 95,
+    "shots": 100000,
+    "closing": 1,
+    "analysis_mrad": 0,
+    "mirror_mrad": 0,
+    "detuning_hz": 0
+  },
+  "summary": {
+    "ramsey": {
+      "intercept": 0,
+      "slope": 0,
+      "intercept_se": 1.1940175070723993,
+      "slope_se": 33.771915044253994
+    },
+    "tagged": {
+      "intercept": -1.265365661000771e-15,
+      "slope": -795.0571244262691,
+      "intercept_se": 1.193597536794804,
+      "slope_se": 33.73386375961205
+    },
+    "difference": {
+      "intercept": 2.2486179328766048e-15,
+      "slope": -795.0573887676078,
+      "intercept_se": 1.6882995408078412,
+      "slope_se": 47.73381208923224
+    },
+    "total_shots": 1000000
+  }
+}

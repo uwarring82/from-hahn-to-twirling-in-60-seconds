@@ -1,0 +1,28 @@
+{
+  "format": "hahn-twirl/run-v1",
+  "model_revision": "0f8514501edac3d55f7ea1f590826eb174dfb469",
+  "name": "Reference sweep",
+  "saved_at": "2026-12-01T05:40:52.444Z",
+  "mode": "sweep",
+  "control": "analysis_mrad",
+  "view": "Y",
+  "settings": {
+    "wait_us": 200,
+    "rabi_khz": 50,
+    "area_error_pct": 1,
+    "jitter_hz": 100,
+    "contrast_pct": 95,
+    "shots": 2000,
+    "closing": 1,
+    "analysis_mrad": 0,
+    "mirror_mrad": 0,
+    "detuning_hz": 0
+  },
+  "summary": {
+    "nominal_hz": 1250,
+    "tagged_difference": 0.9409404316118731,
+    "tagged_se": 0.007570620244316538,
+    "echo_x": 0.949316121728701,
+    "pooled_contrast": 0.0025128733614284463
+  }
+}

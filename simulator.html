@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#193a34" /><title>Simulation lab · Hahn &amp; Twirl</title>
+    <link rel="stylesheet" href="simulator/styles.css" />
+  </head>
+  <body>
+    <header class="mast"
+      ><nav class="wrap"
+        ><a class="brand" href="./"
+          ><span class="brandmark" aria-hidden="true">∿</span> Hahn &amp; Twirl</a
+        ><div class="navlinks"
+          ><a href="./">Overview</a><a href="twirling-in-sensing.html">Sensing note</a
+          ><a href="#archive">Run library</a></div
+        ></nav
+      ></header
+    >
+    <main class="wrap">
+      <div class="intro"
+        ><div
+          ><h1>Simulation lab</h1
+          ><p>Explore spin echoes, frame twirling and phase bias in a single ²⁵Mg⁺ ion.</p></div
+        ><button id="open-run" class="button secondary">Open run file</button
+        ><input id="file" type="file" accept=".json,application/json" hidden
+      /></div>
+      <p id="file-error" class="message" role="status" hidden></p>
+      <div class="workbench">
+        <section class="settings panel" aria-labelledby="settings-title">
+          <div class="panel-heading"
+            ><h2 id="settings-title">Experiment settings</h2
+            ><button class="text-btn" id="reset" type="button">Reset</button></div
+          >
+          <form id="parameters">
+            <label class="field wide"
+              >Simulation<select id="mode"
+                ><option value="sweep">Detuning sweep</option
+                ><option value="waits">Wait scan</option
+                ><option value="phases">Phase controls</option></select
+              ></label
+            >
+            <p id="mode-help" class="field-note"></p>
+            <div class="fields">
+              <label class="field" id="wait-field"
+                >Free wait
+                <span class="input"
+                  ><input id="wait_us" type="number" step="any" required /><span>µs</span></span
+                ></label
+              >
+              <label class="field"
+                >Rabi frequency
+                <span class="input"
+                  ><input id="rabi_khz" type="number" step="any" required /><span>kHz</span></span
+                ></label
+              >
+              <label class="field"
+                >Pulse area error
+                <span class="input"
+                  ><input id="area_error_pct" type="number" step="any" required /><span>%</span></span
+                ></label
+              >
+              <label class="field"
+                >Detuning jitter
+                <span class="input"
+                  ><input id="jitter_hz" type="number" step="any" required /><span>Hz</span></span
+                ></label
+              >
+              <label class="field"
+                >Visibility
+                <span class="input"
+                  ><input id="contrast_pct" type="number" step="any" required /><span>%</span></span
+                ></label
+              >
+              <label class="field"
+                ><span id="shots-label">Shots per arm</span
+                ><span class="input"><input id="shots" type="number" step="1" required /></span
+              ></label>
+              <label class="field" id="detuning-field" hidden
+                >True detuning
+                <span class="input"
+                  ><input id="detuning_hz" type="number" step="any" required /><span>Hz</span></span
+                ></label
+              >
+            </div>
+            <label class="field wide" id="control-field" hidden
+              >Stepped phase<select id="control"
+                ><option value="analysis_mrad">Terminal analysis phase</option
+                ><option value="mirror_mrad">Closing mirror phase</option></select
+              ></label
+            >
+            <details id="pulse-controls"
+              ><summary>Pulse and readout phases</summary
+              ><div class="fields detail-fields">
+                <label class="field"
+                  >Analysis phase
+                  <span class="input"
+                    ><input id="analysis_mrad" type="number" step="any" required /><span
+                      >mrad</span
+                    ></span
+                  ></label
+                >
+                <label class="field"
+                  >Mirror mismatch
+                  <span class="input"
+                    ><input id="mirror_mrad" type="number" step="any" required /><span>mrad</span></span
+                  ></label
+                >
+                <label class="field wide"
+                  >Closing pulse<select id="closing"
+                    ><option value="1">Same drive phase</option
+                    ><option value="-1">Phase-reversed drive</option></select
+                  ></label
+                >
+              </div></details
+            >
+            <button class="button primary run" type="submit"
+              ><span class="play-icon" aria-hidden="true"></span> Run simulation</button
+            >
+            <p class="form-status" role="status" id="status"></p>
+          </form>
+        </section>
+        <section class="output" aria-labelledby="plot-title">
+          <div class="plot panel">
+            <div class="plot-heading"
+              ><div
+                ><span class="eyebrow">Model prediction</span
+                ><h2 id="plot-title">Detuning response</h2></div
+              ><label id="view-field"
+                ><span class="sr">Readout</span
+                ><select id="view"
+                  ><option value="Y">Signed Y</option
+                  ><option value="X">Signed X</option
+                  ><option value="contrast">Contrast</option></select
+                ></label
+              ></div
+            >
+            <div class="plot-frame"
+              ><svg id="chart" role="img" aria-labelledby="chart-description" viewBox="0 0 760 280"></svg
+            ></div>
+            <div id="legend" class="legend"></div>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <details class="panel data"
+            ><summary>Numerical results <span id="row-count"></span></summary
+            ><div class="table-wrap" tabindex="0"><table id="readings"></table></div
+          ></details>
+        </section>
+      </div>
+      <div class="save panel"
+        ><div
+          ><h2>Save this run</h2
+          ><p>Keep the settings and predictions, or contribute a run to the shared collection.</p></div
+        >
+        <label class="field run-name"
+          >Run name<input id="run-name" maxlength="80" required placeholder="Name this run"
+        /></label>
+        <div class="save-actions"
+          ><button class="button secondary" id="json">Download JSON</button
+          ><button class="button secondary" id="csv">Download CSV</button
+          ><button class="button primary" id="repo-save">Save to repository</button></div
+        >
+        <p id="save-status" class="message" aria-live="polite" hidden></p>
+      </div>
+      <section id="archive" class="library" aria-labelledby="library-title"
+        ><div class="library-heading"
+          ><div
+            ><h2 id="library-title">Run library</h2
+            ><p>Open a saved repository run to inspect its settings or try a variation.</p></div
+          ><a href="https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/tree/main/runs"
+            >Browse on GitHub ↗</a
+          ></div
+        ><div id="archive-items"></div
+      ></section>
+      <noscript
+        >Enable JavaScript to run the simulator. The <a href="echo_twirl.csv">reference CSV</a> is
+        available directly.</noscript
+      >
+    </main>
+    <footer class="wrap"
+      ><span>Hahn &amp; Twirl</span><a href="echo_twirl_perspective.html">Model and conventions</a
+      ><a href="https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds"
+        >Source repository ↗</a
+      ></footer
+    >
+    <dialog id="repository-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-top"
+        ><h2 id="dialog-title">Save to the repository</h2
+        ><button class="text-btn" id="close-dialog" aria-label="Close dialog">Close</button></div
+      >
+      <p
+        >GitHub will open a new file under <code>runs/</code> with this run’s settings, model revision
+        and numerical summary. Confirm the commit on GitHub, or propose a pull request. Once on
+        <code>main</code>, the run appears here after Pages deploys.</p
+      >
+      <label class="field">Repository file<input id="repo-name" readonly /></label>
+      <a id="editor" class="button primary" target="_blank" rel="noopener noreferrer"
+        >Open GitHub editor ↗</a
+      >
+      <details
+        ><summary>Other ways to save</summary
+        ><p
+          >If the editor opens empty, paste the run record below. You can also download the full JSON and
+          <a
+            href="https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/upload/main/runs"
+            target="_blank"
+            rel="noopener"
+            >upload it to the runs folder</a
+          >.</p
+        ><textarea id="repo-json" readonly aria-label="Repository run JSON"></textarea
+        ><button id="copy" class="button secondary">Copy run JSON</button
+        ><span id="copy-status" role="status"></span
+      ></details>
+    </dialog>
+    <script type="module" src="simulator/app.js"></script> </body
+></html>

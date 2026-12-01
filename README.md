@@ -1,5 +1,7 @@
 # From Hahn to Twirling in 60 Seconds
 
+[Open the simulation lab](simulator.html) to vary the pulse sequence, download predictions or save a run in the repository.
+
 [Start here · predict the outcome, reproduce the baseline and explore open work](TEAM.md)
 
 [Read the essay · Who finished at centre ice?](centre-ice.md)
@@ -37,6 +39,12 @@ Single-NV sensing showed that randomising decoupling-block phases suppresses spu
 With Python 3.9 or later, NumPy and Matplotlib installed (`pip install -r requirements.txt`), run `python echo_twirl.py`. It prints five detuning points, checks the ideal limit, and regenerates the figure together with its data (`echo_twirl.csv`) and a metadata record (`echo_twirl.json`). `python -m pytest` checks every number quoted here against the model. The [perspective and experimental proposal](echo_twirl_perspective.md) gives the source-by-source platform comparison, readout statistics, and a follow-up test: add a transverse field and reverse the order of the two noncommuting evolutions. The order-sensitive signal is a prediction for a future experiment.
 
 To reproduce the sensing note’s terminal-phase injection, run `python echo_twirl.py --analysis-phase 0.020 --no-figure --outdir build/phase20`. The argument is an additive phase in radians. To step the closing π-pulse axis, use `--mirror-phase 0.020` instead. Run `python sensing_pilot.py` for the [injection-free wait scan and shot budget](twirling-in-sensing.md#the-one-shift-bias-measurement). The [sensing note](twirling-in-sensing.md) gives the comparison with ordinary phase-cycled Ramsey and the counting thresholds.
+
+### Save and share a simulation
+
+The [simulation lab](simulator.html) runs locally in the browser. Download JSON for settings, model revision, fitted summaries and every predicted point, or CSV for numerical analysis. **Open run file** restores the settings and recalculates the result. The wait and phase scans show one-standard-error projection-noise forecasts for the specified shot allocation. The protocol and units follow [the Python model](echo_twirl.py) and [the sensing pilot](sensing_pilot.py).
+
+**Save to repository** prepares a uniquely named JSON record in `runs/`. Confirm the file on GitHub with your usual commit or pull-request workflow. The compact record contains all inputs and the numerical summary. To archive every row as well, upload the downloaded JSON to the same folder. Pages lists these files in the run library after deployment. Browser-model regression checks run with `node --test test_browser_simulator.mjs`.
 
 ### Files
 

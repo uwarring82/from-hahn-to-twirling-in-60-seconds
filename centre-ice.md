@@ -24,4 +24,4 @@ For a sensor, the same slip might be what we hope to detect. Suppose an oscillat
 
 Back at the rink, the coach taps the blue dot. Colouring the finishes by coin toss shows who went left and who went right. The ion gives us one bit at a time. It takes many shots, the coin record and a choice of what to measure to tell how that dot got to centre ice.
 
-[What can a quantum twirl buy a sensor? Evidence and two ion experiments](twirling-in-sensing.md) · [What would a flip count tell us about dark matter?](twirling-in-sensing.md#what-would-a-flip-count-tell-us-about-dark-matter)
+[Try both skating drills in the simulation lab](simulator.html?run=reference-sweep.json) · [What can a quantum twirl buy a sensor? Evidence and two ion experiments](twirling-in-sensing.md) · [What would a flip count tell us about dark matter?](twirling-in-sensing.md#what-would-a-flip-count-tell-us-about-dark-matter)

@@ -1,0 +1,42 @@
+{
+  "format": "hahn-twirl/run-v1",
+  "model_revision": "0f8514501edac3d55f7ea1f590826eb174dfb469",
+  "name": "One-shift budget",
+  "saved_at": "2026-12-01T05:40:52.456Z",
+  "mode": "waits",
+  "control": "analysis_mrad",
+  "view": "Y",
+  "settings": {
+    "wait_us": 200,
+    "rabi_khz": 50,
+    "area_error_pct": 1,
+    "jitter_hz": 100,
+    "contrast_pct": 95,
+    "shots": 125000,
+    "closing": 1,
+    "analysis_mrad": 0,
+    "mirror_mrad": 0,
+    "detuning_hz": 0
+  },
+  "summary": {
+    "ramsey": {
+      "intercept": 0,
+      "slope": 0,
+      "intercept_se": 0.00261661875031566,
+      "slope_se": 0.9592143622797668
+    },
+    "tagged": {
+      "intercept": 0,
+      "slope": 0,
+      "intercept_se": 0.0026190982758253476,
+      "slope_se": 0.959837652435347
+    },
+    "difference": {
+      "intercept": 0,
+      "slope": 0,
+      "intercept_se": 0.0037022115995710863,
+      "slope_se": 1.3569748049102386
+    },
+    "total_shots": 1000000
+  }
+}

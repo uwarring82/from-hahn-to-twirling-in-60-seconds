@@ -82,6 +82,8 @@ The small residual comes from unequal final X components of the finite-pulse bra
 
 At 200 µs, a +20 mrad step on the closing mirror gives **−15.92 Hz** apparent detuning at true zero in the finite-pulse model. The same step on the analyser gives ordinary Ramsey +15.91 Hz. A 1 Hz bias budget allows only about **1.26 mrad** of systematic differential mirror phase. An amplifier or RF switch could deliver a different phase after a short gap following preparation and after a dark wait. The model accepts the delivered phase as a parameter. Its value and dependence on prior pulse timing must be measured. Use `--mirror-phase 0.020` with `--analysis-phase 0` to simulate the mirror step. The CSV scan and its nominal null use the matched-mirror detuning grid.
 
+[Run the detuning sweep, four-wait scan or five-point phase controls in your browser](simulator.html?run=one-shift-budget.json). The simulation lab exports a JSON snapshot and numerical CSV, and can prepare a run for the repository.
+
 #### The one-shift bias measurement
 
 **First take data with both programmed phase offsets at zero.** Interleave ordinary phase-cycled Ramsey (±Y) and tagged I/X at T = 100, 200, 400 and 800 µs. Balance method, wait and polarity or branch within each short time block. Time-stamp the shots and record the preceding RF off-times, phase words, outcome and complete cycle length. Measure each method’s signed detuning slope and contrast at each wait using a small symmetric dither. Use this calibration for the gain only, so the natural zero survives. Plot the resulting phase in radians against T, with both individual fits and the paired method difference.

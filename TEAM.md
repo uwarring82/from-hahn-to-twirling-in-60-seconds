@@ -13,6 +13,8 @@ With ideal pulses, branch X is Ramsey at −δ. Both branches have the same X qu
 
 [Simulation and parameter record](echo_twirl.json) · [Experiment and literature](echo_twirl_perspective.md) · [Source verification](REVIEW.md) · [Open work](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues)
 
+[Open the simulation lab](simulator.html?run=reference-sweep.json) to reproduce the reference sweep, run the sensing pilot or reopen a shared run.
+
 ## Reproduce or change the experiment
 
 Run from the repository root in a Python environment. Each run writes the scan, parameters and figure to its own directory.
