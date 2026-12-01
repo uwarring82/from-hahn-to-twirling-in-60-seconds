@@ -43,6 +43,10 @@
     "gh_nodes": {
       "value": 24,
       "unit": "1"
+    },
+    "analysis_phase": {
+      "value": 0.0,
+      "unit": "rad"
     }
   },
   "columns": {

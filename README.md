@@ -30,11 +30,13 @@ Hahn demonstrated spin echoes in 1950. Haeberlen and Waugh described cyclic cont
 
 ### What others have demonstrated
 
-Single-NV sensing showed that randomizing decoupling-block phases suppresses spurious spectral lines. Superconducting transmons have combined dynamical decoupling and randomized compiling in one circuit. A single-ion photon-scattering experiment showed that recovering information from the photon can enable conditional spin correction. [Wang et al., PRL 122, 200403 (2019)](https://doi.org/10.1103/PhysRevLett.122.200403) · [Evert et al., arXiv:2403.07836v2, Fig. 7](https://arxiv.org/html/2403.07836v2) · [Akerman et al. (2012)](https://doi.org/10.1103/PhysRevLett.109.103601).
+Single-NV sensing showed that randomising decoupling-block phases suppresses spurious spectral lines. Superconducting transmons have combined dynamical decoupling and randomised compiling in one circuit. A single-ion photon-scattering experiment showed that recovering information from the photon can enable conditional spin correction. [Wang et al., PRL 122, 200403 (2019)](https://doi.org/10.1103/PhysRevLett.122.200403) · [Evert et al., arXiv:2403.07836v2, Fig. 7](https://arxiv.org/html/2403.07836v2) · [Akerman et al. (2012)](https://doi.org/10.1103/PhysRevLett.109.103601).
 
 ### Run or extend the study
 
 With Python 3.9 or later, NumPy and Matplotlib installed (`pip install -r requirements.txt`), run `python echo_twirl.py`. It prints five detuning points, checks the ideal limit, and regenerates the figure together with its data (`echo_twirl.csv`) and a metadata record (`echo_twirl.json`). `python -m pytest` checks every number quoted here against the model. The [perspective and experimental proposal](echo_twirl_perspective.md) gives the source-by-source platform comparison, readout statistics, and a follow-up test: add a transverse field and reverse the order of the two noncommuting evolutions. The order-sensitive signal is a prediction for a future experiment.
+
+To reproduce the sensing note’s terminal-phase injection, run `python echo_twirl.py --analysis-phase 0.020 --no-figure --outdir build/phase20`. The argument is an additive phase in radians. The [sensing note](twirling-in-sensing.md) gives the comparison with ordinary phase-cycled Ramsey and the counting thresholds.
 
 ### Files
 

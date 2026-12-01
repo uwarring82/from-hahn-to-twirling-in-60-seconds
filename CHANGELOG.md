@@ -4,8 +4,9 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
-- Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and a transverse-drive control. The review also explains how to interpret a flip count in a dark-matter search.
+- Added a [primary-literature review of twirling in sensing](twirling-in-sensing.md), with a reproducible ²⁵Mg⁺ sensitivity benchmark and an analytic transverse-drive example. The review also explains how to interpret a flip count in a dark-matter search.
 
+- Added a terminal analysis-phase parameter and regression checks for signed detuning, phase bias, wait-specific backgrounds and weak-signal counting thresholds. The sensing note compares coherent demodulation with counting and gives the field conversion at the published bias.
 - Added [Who finished at centre ice?](centre-ice.md), an introductory essay on Hahn refocusing and channel twirling. The rink analogy now connects gate errors in a processor with candidate counts in a dark-matter search.
 - Linked the team’s theory questions to dedicated issues for the unitarity shot budget (#7) and auxiliary-record efficiency (#8). Issues #2–#4 now carry the time estimates and expected results from `TEAM.md`.
 - The lead figure now shows signed Y and transverse contrast by frame and after pooling. Conditional Y is the primary statistic; the X comparison remains a refocusing control.
@@ -35,7 +36,7 @@ Review and FAIR pass. Details, evidence and open items are in [`REVIEW.md`](REVI
 
 - The text described the closing operation as the inverse of the opening one, while the model applies the same π pulse twice, so the two pulse-area errors add. The text now states the convention and gives the values for both.
 - “Visibility” (0.25%) and the tabulated signed X quadrature (0.002) at the null referred to different quantities without saying so; both are now named.
-- Verified Evert et al. against the arXiv v2 PDF and HTML. Figure 7(c) compares performance with randomized compiling. Figure 4 depicts a crosstalk graph. Verified Bennett v1 and the Freiburg parameter sources in the review record.
+- Verified Evert et al. against the arXiv v2 PDF and HTML. Figure 7(c) compares performance with randomised compiling. Figure 4 depicts a crosstalk graph. Verified Bennett v1 and the Freiburg parameter sources in the review record.
 - Biercuk et al.: the system (⁹Be⁺ crystals in a Penning trap) is now stated, since the row sits beside single-ion work.
 
 ## [0.1.0] – 2026-11-26

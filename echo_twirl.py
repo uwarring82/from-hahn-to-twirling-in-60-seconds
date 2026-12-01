@@ -52,6 +52,7 @@ class Params:
     closing: int = 1       # +1: the same pi pulse closes the frame (X.X);
                            # -1: a phase-reversed pulse closes it (X.X^-1)
     gh_nodes: int = 24     # Gauss-Hermite nodes for the jitter average
+    analysis_phase: float = 0.0  # common phase added at readout, radians
 
 
 DEFAULT = Params()
@@ -59,7 +60,7 @@ IDEAL = Params(rabi=1e12, area=1.0, jitter=0.0, vis=1.0)
 
 PARAM_UNITS = {
     "T": "s", "rabi": "Hz", "area": "1", "jitter": "Hz", "vis": "1",
-    "shots": "1", "closing": "1", "gh_nodes": "1",
+    "shots": "1", "closing": "1", "gh_nodes": "1", "analysis_phase": "rad",
 }
 
 
@@ -96,13 +97,17 @@ def sequence(offset, mode, p=DEFAULT):
 
 
 def predict(offset, mode, p=DEFAULT):
-    """Jitter-averaged Bloch vector, scaled by the common visibility."""
+    """Mean Bloch vector in the analysis axes. Positive phase adds to Ramsey phase."""
     if p.jitter == 0:
-        return p.vis * sequence(offset, mode, p)
-    nodes, weights = hermgauss(p.gh_nodes)
-    weights = weights / np.sqrt(np.pi)
-    return p.vis * sum(w * sequence(offset + np.sqrt(2) * p.jitter * x, mode, p)
-                       for x, w in zip(nodes, weights))
+        mean = sequence(offset, mode, p)
+    else:
+        nodes, weights = hermgauss(p.gh_nodes)
+        weights = weights / np.sqrt(np.pi)
+        mean = sum(w * sequence(offset + np.sqrt(2) * p.jitter * x, mode, p)
+                   for x, w in zip(nodes, weights))
+    x, y, z = mean
+    c, s = np.cos(p.analysis_phase), np.sin(p.analysis_phase)
+    return p.vis * np.array([c * x - s * y, s * x + c * y, z])
 
 
 def branches(offset, p=DEFAULT):
@@ -145,12 +150,14 @@ def conditional_y(offset, p=DEFAULT):
 
 
 def check_ideal_limit(p=DEFAULT):
-    """Zero-duration, error-free pulses: echo -> +X, twirl -> cos(2 pi f T)."""
-    ideal = replace(IDEAL, T=p.T, rabi=IDEAL.rabi * DEFAULT.T / p.T)
+    """Ideal echo returns to the start axis and the twirl projects onto it."""
+    ideal = replace(IDEAL, T=p.T, rabi=IDEAL.rabi * DEFAULT.T / p.T,
+                    analysis_phase=p.analysis_phase)
+    start = np.array([np.cos(p.analysis_phase), np.sin(p.analysis_phase)])
     for f in np.linspace(0, 2 / p.T * 0.25, 5):
         echo, twirl = signals(f, ideal)
-        expected = [1, 0, np.cos(2 * np.pi * f * p.T), 0]
-        assert np.allclose([*echo[:2], *twirl[:2]], expected, atol=1e-7), f
+        assert np.allclose(echo[:2], start, atol=1e-7), f
+        assert np.allclose(twirl[:2], np.cos(2 * np.pi * f * p.T) * start, atol=1e-7), f
 
 
 def scan(offsets, p=DEFAULT):
@@ -271,15 +278,19 @@ def main(argv=None):
     parser.add_argument("--shots", type=int, default=DEFAULT.shots, help="shots per arm per quadrature")
     parser.add_argument("--closing", type=int, choices=(-1, 1), default=DEFAULT.closing,
                         help="closing pulse drive sign (+1 same, -1 reversed)")
+    parser.add_argument("--analysis-phase", type=float, default=DEFAULT.analysis_phase,
+                        help="common phase added after the sequence, in radians")
     args = parser.parse_args(argv)
-    if not all(np.isfinite(v) for v in (args.T, args.rabi, args.area, args.jitter, args.vis)):
+    if not all(np.isfinite(v) for v in (args.T, args.rabi, args.area, args.jitter,
+                                        args.vis, args.analysis_phase)):
         parser.error("physical parameters must be finite")
     if args.T <= 0 or args.rabi <= 0 or args.area < 0 or args.jitter < 0:
         parser.error("T and rabi must be positive; area and jitter must be nonnegative")
     if not 0 <= args.vis <= 1 or args.shots < 2:
         parser.error("visibility must be in [0, 1] and shots must allow at least one per branch")
     p = Params(T=args.T, rabi=args.rabi, area=args.area, jitter=args.jitter,
-               vis=args.vis, shots=args.shots, closing=args.closing)
+               vis=args.vis, shots=args.shots, closing=args.closing,
+               analysis_phase=args.analysis_phase)
     offsets = np.linspace(0, 2 * null_detuning(p), 101)
     table = scan(offsets, p)
     print("detuning_hz  echo_x  echo_y  twirl_x  twirl_y")

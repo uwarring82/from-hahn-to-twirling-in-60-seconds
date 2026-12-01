@@ -58,20 +58,77 @@ def test_conditional_probability_signal_and_precision():
                       np.sqrt(0.25 / 2 + 0.25 / 3))
 
 
+def test_sensing_note_detuning_benchmark():
+    detunings = [-10, 0, 10, 1250]
+    differences = [et.conditional_y(f)[0] for f in detunings]
+    np.testing.assert_allclose(differences, [-0.011835, 0, 0.011835, 0.940940],
+                               atol=5e-7, rtol=0)
+    slope = (et.conditional_y(1)[0] - et.conditional_y(-1)[0]) / 2
+    se = et.conditional_y(0)[1]
+    assert abs(slope - 0.00118352) < 5e-9
+    assert abs(se - 0.022361) < 5e-7
+    assert abs(se / slope - 18.9) < 0.05
+    assert abs(0.01 / slope - 8.45) < 0.005
+
+
+def test_analysis_phase_is_added_after_both_branches():
+    phase = 0.47
+    params = replace(et.IDEAL, analysis_phase=phase)
+    f = 333
+    phi = 2 * np.pi * f * params.T
+    i, x = et.branches(f, params)
+    for vector, angle in [(i, phase + phi), (x, phase - phi)]:
+        np.testing.assert_allclose(vector, [np.cos(angle), np.sin(angle), 0], atol=1e-8)
+    assert np.isclose(et.conditional_y(f, params)[0], np.sin(phi) * np.cos(phase))
+    assert np.isclose((i[1] + x[1]) / 2, np.cos(phi) * np.sin(phase))
+
+
+def test_sensing_note_phase_bias_with_finite_pulses():
+    ramsey_slope = (et.predict(1, "I")[1] - et.predict(-1, "I")[1]) / 2
+    tagged_slope = (et.conditional_y(1)[0] - et.conditional_y(-1)[0]) / 2
+    for phase, ramsey_hz, tagged_zero, tagged_hz in [
+        (0.020, 15.9, -0.00013, 10.00),
+        (0.050, 39.8, -0.00032, 9.99),
+    ]:
+        params = replace(P, analysis_phase=phase)
+        assert abs(et.predict(0, "I", params)[1] / ramsey_slope - ramsey_hz) < 0.05
+        assert abs(et.conditional_y(0, params)[0] / tagged_slope - tagged_zero) < 5e-6
+        assert abs(et.conditional_y(10, params)[0] / tagged_slope - tagged_hz) < 0.005
+
+
+def test_sensing_note_wait_baselines_and_counting_thresholds():
+    for wait_us, baseline_percent in [(100, 2.593), (200, 2.873), (400, 3.976)]:
+        _, pooled = et.signals(0, replace(P, T=wait_us * 1e-6))
+        assert abs(50 * (1 - pooled[0]) - baseline_percent) < 0.0005
+    p0 = (1 - et.signals(0)[1][0]) / 2
+    p0_no_jitter = (1 - et.signals(0, replace(P, jitter=0))[1][0]) / 2
+    assert abs(100 * (p0 - p0_no_jitter) - 0.373) < 0.0005
+    slope = (et.conditional_y(1)[0] - et.conditional_y(-1)[0]) / 2
+    for shots, count_hz, signed_hz in [(10_000, 67.0, 8.45), (1_000_000, 21.2, 0.845)]:
+        excess = np.sqrt(p0 * (1 - p0) / shots)
+        phase = np.sqrt(4 * excess / (1 - 2 * p0))
+        assert abs(phase / (2 * np.pi * P.T) - count_hz) < 0.05
+        sigma_y = et.conditional_y(0, replace(P, shots=shots))[1]
+        assert abs(sigma_y / slope - signed_hz) < 0.001
+
+
 def test_cli_scan_and_shot_allocation():
     with TemporaryDirectory() as temp, redirect_stdout(StringIO()):
         et.main(["--T", "0.083", "--rabi", "60000", "--area", "1.02",
                  "--jitter", "0", "--vis", "0.85", "--shots", "1001",
-                 "--closing", "-1", "--no-figure", "--outdir", temp])
+                 "--closing", "-1", "--analysis-phase", "0.12", "--no-figure", "--outdir", temp])
         out = Path(temp)
         meta = json.loads((out / "echo_twirl.json").read_text())
         params = {k: v["value"] for k, v in meta["parameters"].items()}
         assert params == dict(T=0.083, rabi=60000, area=1.02, jitter=0,
-                              vis=0.85, shots=1001, closing=-1, gh_nodes=24)
+                              vis=0.85, shots=1001, closing=-1, gh_nodes=24, analysis_phase=0.12)
+        assert meta["parameters"]["analysis_phase"]["unit"] == "rad"
         assert meta["derived"]["conditional_y_branch_shots"] == {"I": 500, "X": 501}
         assert meta["figure_file"] is None
         data = np.loadtxt(out / "echo_twirl.csv", delimiter=",", skiprows=1)
         assert data.shape == (101, 13)
+        np.testing.assert_allclose(data[0, 7:10], [0.85 * np.cos(0.12), 0.85 * np.sin(0.12), 0],
+                                   atol=5e-7, rtol=0)
         assert np.allclose(data[:, 0], np.linspace(0, 1 / (2 * params["T"]), 101))
 
 

@@ -42,7 +42,7 @@ Noted, not changed:
 | # | Finding | Action |
 |---|---|---|
 | 7 | “0.25% visibility” in the README and “0.002” in the perspective table describe the same point with different quantities (transverse magnitude and signed X). | Both named in both places. |
-| 8 | Full-text follow-up to the initial review. Evert et al. v2 (4 October 2025) identifies the circuit performance comparison in Fig. 7(b,c), with randomized compiling in (c). Fig. 4 shows a six-qubit crosstalk graph. | Restored the Fig. 7 citation after checking the [versioned PDF](https://arxiv.org/pdf/2403.07836v2) and [HTML captions](https://arxiv.org/html/2403.07836v2). |
+| 8 | Full-text follow-up to the initial review. Evert et al. v2 (4 October 2025) identifies the circuit performance comparison in Fig. 7(b,c), with randomised compiling in (c). Fig. 4 shows a six-qubit crosstalk graph. | Restored the Fig. 7 citation after checking the [versioned PDF](https://arxiv.org/pdf/2403.07836v2) and [HTML captions](https://arxiv.org/html/2403.07836v2). |
 | 9 | Three links pointed to arXiv PDFs or a publisher landing page. | Replaced by arXiv abstract pages and DOIs; journal references added. |
 | 10 | Biercuk et al. sits in the “Trapped ions” row beside single-ion work, but used ⁹Be⁺ crystals in a Penning trap. | System stated. |
 
@@ -61,14 +61,14 @@ Noted, not changed:
 | Viola and Knill, PRL 94, 060502 (2005) | Random paths on a control group | Confirmed |
 | Anwar et al., PRA 71, 032327 (2005) | Liquid-state NMR twirl to a Werner state using gradients | Confirmed |
 | Andersen, Kaplan, Davidson, PRL 90, 023001 (2003) | Echo restores microwave Ramsey contrast, ⁸⁵Rb, optical trap | Confirmed |
-| Walborn et al., PRA 65, 033818 (2002) | Interference recovered by a polarization measurement on the partner photon | Confirmed |
+| Walborn et al., PRA 65, 033818 (2002) | Interference recovered by a polarisation measurement on the partner photon | Confirmed |
 | Biercuk et al., PRA 79, 062324 (2009) | CPMG-type and Uhrig sequences under engineered noise, finite pulses | Sequences and engineered noise confirmed; system is ⁹Be⁺ in a Penning trap. The finite-pulse statement was not checked for this paper. |
 | Akerman et al., PRL 109, 103601 (2012) | Single-ion scattering error reversed using the photon; fidelity above 85% conditional on detection | Confirmed |
 | Clos et al., PRL 112, 113003 (2014) | Loss of ground-state coherence as the spectroscopy signal in ²⁵Mg⁺ | Confirmed. The published sequence itself contains a spin-echo pulse at half the delay. On p. 113003-2, Fig. 2(a) and its accompanying text document the sequence and 0.2 ms optical probe. The page also gives the clock doublet spacing ≈1.789 GHz and 2,000 repetitions per spectral point. T = 200 µs of free evolution in this proposal adopts the probe time scale. |
 | Wang et al., PRL 122, 200403 (2019) | Random phases of decoupling blocks suppress spurious responses; single NV | Confirmed |
-| Ware et al., PRA 103, 042604 (2021) | Tomography shows coherent errors becoming stochastic under Pauli-frame randomization | Confirmed |
-| Evert et al., arXiv:2403.07836 | Syncopated decoupling combined with randomized compiling on transmons, QAOA | Confirmed; figure number corrected (item 8) |
-| Yi, Kim, Marvian, PRL 136, 010601 (2026) | Randomized protocol built around deterministic decoupling; proofs and numerics | Confirmed |
+| Ware et al., PRA 103, 042604 (2021) | Tomography shows coherent errors becoming stochastic under Pauli-frame randomisation | Confirmed |
+| Evert et al., arXiv:2403.07836 | Syncopated decoupling combined with randomised compiling on transmons, QAOA | Confirmed; figure number corrected (item 8) |
+| Yi, Kim, Marvian, PRL 136, 010601 (2026) | Randomised protocol built around deterministic decoupling; proofs and numerics | Confirmed |
 | [Freiburg parameter registry](https://single-25mg-plus-d679f9.pages.uni-freiburg.de/content/experiment/parameters.yaml) | Stretch-state Ramsey time and Raman carrier rates | Verified `gamma_dephasing` (114 µs, microwave Ramsey, no line trigger) and `Omega_R` (Raman drive, Ω/2π = 0.2–0.9 MHz). Schema 1.2, dated 2026-04-03, retrieved 2026-11-26. File SHA-256 `e19b51d0601c7efa7acc4330a2ad60eefe0afc5bd38de7e9e0836a792faaa005`. The 200 µs and 1.789 GHz anchors are sourced separately to Clos et al. above. |
 
 ## FAIR status
@@ -89,3 +89,14 @@ The review above confirmed the X-quadrature numbers and did not ask whether they
 1. **Licences.** MIT for code and CC BY 4.0 for text, figure and data were approved with the merge of PR #1.
 2. **Closing pulse.** Decide which convention the proposal means (item 1) and, if it is the inverse pulse, switch the default and the headline numbers.
 3. **Future release.** Public visibility, a version tag, ORCID attribution and archival deposit are separate owner decisions. The current repository is private.
+
+## Sensing review of `22ff29b`, 1 December 2026
+
+Claude reviewed the sensing note for Ulrich Warring, ran the 11 tests then present, and derived the analysis-phase and counting comparisons. The revised note distinguishes those estimates from published measurements. Its regression checks cover the signed slope, projection noise, differential assignment bias, phase injection and background at each wait. The transverse-drive example remains an analytic Bloch rotation. [Review and numerical findings, issue #10](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/10)
+
+| Reference left open in the review | Bibliographic check |
+|---|---|
+| Imai, Gühne and Tóth | Physical Review Research **8**, 013327 (26 March 2026). [APS record and DOI](https://journals.aps.org/prresearch/abstract/10.1103/988w-6tpf) |
+| Lancaster et al. | Physical Review Research **8**, 043034 (13 October 2026). [APS record and DOI](https://journals.aps.org/prresearch/abstract/10.1103/lb3n-qply) |
+| Šafránek, Ahmadi and Fuentes | New Journal of Physics **17**, 033012 (2015). [Authors’ record with journal reference and DOI](https://arxiv.org/abs/1404.6421) |
+| Loretz et al. | Physical Review X **5**, 021009 (2015), on spurious harmonics in finite-width multipulse sensing. [APS record and DOI](https://journals.aps.org/prx/abstract/10.1103/PhysRevX.5.021009) |
