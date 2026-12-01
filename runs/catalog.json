@@ -1,4 +1,4 @@
 ---
 layout: null
 ---
-[{% assign first_run = true %}{% assign ordered = site.static_files | sort: 'name' %}{% for file in ordered %}{% capture run_path %}/runs/{{ file.name }}{% endcapture %}{% if file.path == run_path and file.extname == '.json' and file.name != 'catalog.json' %}{% unless first_run %},{% endunless %}{{ file.name | jsonify }}{% assign first_run = false %}{% endif %}{% endfor %}]
+[{% assign first_run = true %}{% assign ordered = site.static_files | sort: 'name' %}{% for file in ordered %}{% capture run_path %}/runs/{{ file.name }}{% endcapture %}{% if file.path == run_path and file.extname == '.json' and file.name != 'catalog.json' and file.name != 'reference-sweep.json' %}{% unless first_run %},{% endunless %}{{ file.name | jsonify }}{% assign first_run = false %}{% endif %}{% endfor %}]
