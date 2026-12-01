@@ -104,10 +104,12 @@
                 <label class="field">Readout model<select id="detector-mode"><option value="ideal">Ideal assignment</option><option value="measured">Measured histograms</option></select></label>
                 <fieldset id="hist-inputs" hidden disabled>
                   <label class="field">Calibration ID<input id="cal-source" maxlength="200" required></label>
+                  <label class="field">Detection window (µs)<input type="number" id="cal-window" min="0" step="any"></label>
+                  <label class="field">Histogram reuse terms<input id="cal-terms" maxlength="400" placeholder="Licence or link to permission terms"></label>
                   <label class="field">Minimum photons for bright<input type="number" id="cal-threshold" min="0" step="1" required></label>
                   <label class="field">Load measured CSV<input type="file" id="cal-file" accept=".csv,text/csv"></label>
                   <label class="field">Histogram CSV<textarea id="cal-bins" rows="4" required placeholder="photons,bright,dark"></textarea></label>
-                  <p class="field-note">Enter prepared-state shot frequencies per photon bin. Add x_bright,x_dark for a separate X calibration. Imported bins are included when you share the run.</p>
+                  <p class="field-note">Enter prepared-state shot frequencies per photon bin. Add x_bright,x_dark for a separate X calibration. Shared runs include the bins and require the detection window and reuse terms.</p>
                   <p class="field-note" id="cal-rates" aria-live="polite"></p>
                 </fieldset>
               </details>
@@ -233,6 +235,7 @@
     </main>
     <footer class="wrap"
       ><span>Hahn &amp; Twirl</span><a href="echo_twirl_perspective.html">Model and conventions</a
+      ><a href="run-format.html">Run format and CSV guide</a
       ><a href="https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds"
         >Source repository ↗</a
       ></footer

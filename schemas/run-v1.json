@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uwarring82.github.io/from-hahn-to-twirling-in-60-seconds/schemas/run-v1.json",
+  "title": "Hahn & Twirl archived run v1",
+  "description": "Compact records store inputs and a numerical summary. Full downloads add the scan table and, for sampled pilots, block counts and repeat fits.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "hahn-twirl/run-v1"
+    },
+    "model_revision": {
+      "$ref": "#/$defs/commit"
+    },
+    "model_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "default": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 80
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "saved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "enum": [
+        "sweep",
+        "waits",
+        "phases",
+        "sampled"
+      ]
+    },
+    "control": {
+      "enum": [
+        "analysis_mrad",
+        "mirror_mrad"
+      ]
+    },
+    "view": {
+      "enum": [
+        "Y",
+        "X",
+        "contrast"
+      ]
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "results": {
+      "$ref": "#/$defs/results"
+    },
+    "data_kind": {
+      "const": "synthetic"
+    },
+    "sampler": {
+      "const": "paired-counts/1.0.0"
+    },
+    "sampler_revision": {
+      "$ref": "#/$defs/commit"
+    },
+    "sampling": {
+      "$ref": "#/$defs/sampling"
+    },
+    "synthetic_data": {
+      "$ref": "#/$defs/syntheticData"
+    }
+  },
+  "required": [
+    "format",
+    "model_revision",
+    "name",
+    "saved_at",
+    "mode",
+    "control",
+    "view",
+    "settings",
+    "summary"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "sampled"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data_kind",
+          "sampler",
+          "sampler_revision",
+          "sampling"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "data_kind"
+              ]
+            },
+            {
+              "required": [
+                "sampler"
+              ]
+            },
+            {
+              "required": [
+                "sampler_revision"
+              ]
+            },
+            {
+              "required": [
+                "sampling"
+              ]
+            },
+            {
+              "required": [
+                "synthetic_data"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "model_version"
+        ],
+        "properties": {
+          "model_version": {
+            "not": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "settings": {
+            "required": [
+              "analysis_i_mrad",
+              "history_mrad",
+              "history_tau_us",
+              "gap_us"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{40}$"
+    },
+    "phase": {
+      "type": "number",
+      "minimum": -10000,
+      "maximum": 10000
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "wait_us": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000000.0
+        },
+        "rabi_khz": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000.0
+        },
+        "area_error_pct": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 1000
+        },
+        "jitter_hz": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000.0
+        },
+        "contrast_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "shots": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 1000000000.0
+        },
+        "closing": {
+          "enum": [
+            1,
+            -1
+          ]
+        },
+        "analysis_mrad": {
+          "$ref": "#/$defs/phase"
+        },
+        "mirror_mrad": {
+          "$ref": "#/$defs/phase"
+        },
+        "detuning_hz": {
+          "type": "number",
+          "minimum": -1000000.0,
+          "maximum": 1000000.0
+        },
+        "analysis_i_mrad": {
+          "$ref": "#/$defs/phase"
+        },
+        "history_mrad": {
+          "$ref": "#/$defs/phase"
+        },
+        "history_tau_us": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000000.0
+        },
+        "gap_us": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000.0
+        }
+      },
+      "required": [
+        "wait_us",
+        "rabi_khz",
+        "area_error_pct",
+        "jitter_hz",
+        "contrast_pct",
+        "shots",
+        "closing",
+        "analysis_mrad",
+        "mirror_mrad",
+        "detuning_hz"
+      ],
+      "additionalProperties": false
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 200
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_us": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reuse_terms": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 400
+        },
+        "bins": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2000,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2000,
+              "items": {
+                "type": "array",
+                "minItems": 5,
+                "maxItems": 5,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "threshold",
+        "bins"
+      ]
+    },
+    "sampling": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "repeats": {
+          "enum": [
+            1,
+            1000
+          ]
+        },
+        "cycles": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 40
+        },
+        "drift_hz": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "target_mrad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "gain_se_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "calibration": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/calibration"
+            }
+          ]
+        }
+      },
+      "required": [
+        "seed",
+        "repeats",
+        "cycles",
+        "drift_hz",
+        "target_mrad",
+        "gain_se_pct",
+        "calibration"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "number"
+          },
+          {
+            "$ref": "#/$defs/summary"
+          }
+        ]
+      }
+    },
+    "results": {
+      "type": "object",
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,63}$"
+          },
+          "uniqueItems": true
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10000,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 100,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ]
+    },
+    "syntheticData": {
+      "type": "object",
+      "properties": {
+        "count_columns": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "enum": [
+              "cycle",
+              "slot",
+              "wait_us",
+              "injected_drift_hz",
+              "n_plus_or_i",
+              "n_minus_or_x",
+              "ramsey_plus_bright",
+              "ramsey_minus_bright",
+              "tag_i_bright",
+              "tag_x_bright",
+              "ramsey_gain_mrad",
+              "tagged_gain_mrad"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "counts": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 160,
+          "items": {
+            "type": "array",
+            "minItems": 12,
+            "maxItems": 12,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "repeat_columns": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "enum": [
+              "ramsey_mrad",
+              "tagged_mrad",
+              "paired_mrad",
+              "lower_gain_mrad"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "reps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "count_columns",
+        "counts",
+        "repeat_columns",
+        "reps"
+      ]
+    }
+  }
+}

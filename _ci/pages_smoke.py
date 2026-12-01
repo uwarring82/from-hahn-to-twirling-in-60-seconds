@@ -1,13 +1,18 @@
 """Exercise archived runs through the built project Pages site and its worker."""
 import argparse
 import json
+import math
+import subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 
+from jsonschema import Draft202012Validator, FormatChecker
 from playwright.sync_api import expect, sync_playwright
+
+from validate_runs import validate
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -20,6 +25,47 @@ def downloaded_json(page, button):
     return json.loads(download.value.path().read_bytes())
 
 
+def check_refit(full):
+    with TemporaryDirectory() as root:
+        path = Path(root) / "download.json"
+        path.write_text(json.dumps(full))
+        output = subprocess.check_output(["node", str(REPO / "refit-run.mjs"), str(path)], text=True)
+    refit = json.loads(output)
+    assert refit["seed"] == full["sampling"]["seed"]
+    for key in ["difference_mrad", "lower_gain_mrad"]:
+        assert math.isclose(refit[key], full["summary"][key], rel_tol=0, abs_tol=1e-8), key
+
+
+def check_calibration(page, validator):
+    # Artificial prepared-state histogram exercises the measured-input path.
+    page.select_option("#s-repeats", "1")
+    page.locator("#detector summary").click()
+    page.select_option("#detector-mode", "measured")
+    page.fill("#cal-source", "Artificial browser test")
+    page.fill("#cal-threshold", "1")
+    page.fill("#cal-bins", "photons,bright,dark\n0,2,98\n1,98,2")
+    page.locator("#parameters button[type=submit]").click()
+    expect(page.locator("#status")).to_contain_text("Run complete")
+    page.click("#repo-save")
+    expect(page.locator("#save-status")).to_contain_text("detection window")
+    page.fill("#cal-window", "125")
+    page.fill("#cal-terms", "CC0-1.0")
+    page.locator("#parameters button[type=submit]").click()
+    expect(page.locator("#status")).to_contain_text("Run complete")
+    page.click("#repo-save")
+    compact = json.loads(page.locator("#repo-json").input_value())
+    validate(compact, validator, shared=True)
+    assert compact["sampling"]["calibration"] == {
+        "source": "Artificial browser test", "threshold": 1, "window_us": 125,
+        "reuse_terms": "CC0-1.0", "bins": [[0, 2, 98], [1, 98, 2]],
+    }
+    page.click("#close-dialog")
+    full = downloaded_json(page, "#json")
+    validate(full, validator)
+    assert full["sampling"] == compact["sampling"]
+    check_refit(full)
+
+
 def check_site(page, base):
     runs = REPO / "runs"
     expected = sorted(p.name for p in runs.glob("*.json") if p.name != "catalog.json")
@@ -27,11 +73,17 @@ def check_site(page, base):
     assert catalog.ok, f"Could not fetch rendered catalogue: {catalog.status}"
     assert sorted(catalog.json()) == expected, "Rendered catalogue differs from source runs"
 
+    guide = page.request.get(base + "run-format.html")
+    assert guide.ok and "node refit-run.mjs" in guide.text(), "Could not read the built refit guide"
+    schema = page.request.get(base + "schemas/run-v1.json")
+    assert schema.ok, "Cannot retrieve the published run schema"
+    validator = Draft202012Validator(schema.json(), format_checker=FormatChecker())
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
     for filename in ["reference-sweep.json", "synthetic-projection-budget.json"]:
         stored = json.loads((runs / filename).read_bytes())
+        validate(stored, validator)
         page.goto(base + "simulator.html?run=" + filename)
         expect(page.locator("#status")).to_contain_text("Opened " + stored["name"], timeout=60000)
         expect(page.locator("#archive-items button")).to_have_count(len(expected))
@@ -44,6 +96,9 @@ def check_site(page, base):
             assert full["sampling"]["seed"] == stored["sampling"]["seed"]
             assert full["synthetic_data"]["counts"]
             assert len(full["synthetic_data"]["reps"]) == stored["sampling"]["repeats"]
+            validate(full, validator)
+            check_refit(full)
+            check_calibration(page, validator)
     assert not errors, errors
 
 

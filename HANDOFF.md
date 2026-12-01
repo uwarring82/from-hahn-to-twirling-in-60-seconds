@@ -1,6 +1,8 @@
 # Maintainer handoff · CI and FAIR reuse
 
-**Start with a pull request that runs the existing scientific checks on every pull request and push to `main`.** At [`0823594`](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/commit/08235945a423e21900475e86680a931c3b53bb5d), 22 Python tests and 17 JavaScript tests passed locally. Pages builds the public lab, but the repository has no checked-in CI workflow that runs these tests. A change to a pulse sign, a phase unit or a count allocation can leave the page looking plausible while changing the pilot’s conclusion.
+The scientific CI is implemented in [PR #11](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/pull/11). The [trial run](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/actions/runs/46592693034) detected both the reversed tagged sign and the omitted legacy run. All six jobs passed on the [restored branch](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/actions/runs/46593034635).
+
+The [run format and CSV guide](run-format.md) covers the schema, acquisition provenance and offline refit. The remaining release decision is to select a tag, confirm attribution and deposit the source and reference runs. Add the DOI issued for that version to the citation metadata and Pages after deposit. The original implementation and acceptance criteria follow.
 
 ## First pull request · protect the physics and the published lab
 

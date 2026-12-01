@@ -2,6 +2,21 @@
 import { vectors, fitLine, validate } from './model.js';
 import { calibrationRates, validateSampling } from './sampling-config.js';
 
+export const COUNT_COLUMNS = [
+  'cycle',
+  'slot',
+  'wait_us',
+  'injected_drift_hz',
+  'n_plus_or_i',
+  'n_minus_or_x',
+  'ramsey_plus_bright',
+  'ramsey_minus_bright',
+  'tag_i_bright',
+  'tag_x_bright',
+  'ramsey_gain_mrad',
+  'tagged_gain_mrad',
+];
+
 const waits = [100, 200, 400, 800];
 const xs = waits.map((t) => (2 * Math.PI * t) / 1000); // mrad per Hz
 
@@ -326,20 +341,7 @@ export function samplePilot(p, s) {
     ],
     rows,
     summary,
-    count_columns: [
-      'cycle',
-      'slot',
-      'wait_us',
-      'injected_drift_hz',
-      'n_plus_or_i',
-      'n_minus_or_x',
-      'ramsey_plus_bright',
-      'ramsey_minus_bright',
-      'tag_i_bright',
-      'tag_x_bright',
-      'ramsey_gain_mrad',
-      'tagged_gain_mrad',
-    ],
+    count_columns: COUNT_COLUMNS,
     counts: first.counts,
     repeat_columns: ['ramsey_mrad', 'tagged_mrad', 'paired_mrad', 'lower_gain_mrad'],
     reps,

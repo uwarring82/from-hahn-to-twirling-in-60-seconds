@@ -28,6 +28,11 @@ export function calibrationRates(cal) {
     bins.length > 2000
   )
     throw Error('Provide a calibration ID, integer threshold and photon histograms.');
+  if (cal.window_us !== undefined && !(Number.isFinite(cal.window_us) && cal.window_us > 0))
+    throw Error('The detection window must be positive in microseconds.');
+  if (cal.reuse_terms !== undefined &&
+      (typeof cal.reuse_terms !== 'string' || !cal.reuse_terms.trim() || cal.reuse_terms.length > 400))
+    throw Error('Provide histogram reuse terms in 1–400 characters.');
   const width = bins[0]?.length;
   if (
     ![3, 5].includes(width) ||
