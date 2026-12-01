@@ -110,3 +110,22 @@ test('invalid input, incompatible records and unobservable calibrations fail exp
   const zero = simulate('sweep', { ...DEFAULT, jitter_hz: 0, area_error_pct: -100, contrast_pct: 0 });
   assert.equal(zero.summary.tagged_difference, 0);
 });
+
+test('independent terminals and RF recovery follow the Python pilot', () => {
+  for (const [i, x, hz] of [
+    [20, 20, -0.00013],
+    [20, 0, 7.96325],
+    [0, 20, -7.96338],
+    [40, 0, 15.92332],
+  ]) {
+    const p = { ...DEFAULT, analysis_mrad: x, analysis_i_mrad: i - x };
+    close(simulate('phases', p).rows[2][3], hz, 1e-5);
+  }
+  const p = { ...DEFAULT, shots: 125000, history_mrad: 20, history_tau_us: 150, gap_us: 5 };
+  const { summary, rows } = simulate('waits', p);
+  close(rows[0][1], -8.733, 0.001);
+  close(rows[3][3], 28.961, 0.001);
+  close(summary.ramsey.slope, 1.86, 0.001);
+  close(summary.tagged.slope, 3.115, 0.001);
+  close(summary.difference.intercept * 1000, 23.397, 0.001);
+});

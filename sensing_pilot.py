@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from echo_twirl import DEFAULT, conditional_y, predict
+from echo_twirl import DEFAULT, add_history_arguments, conditional_y, history_arguments, predict
 
 
 WAITS = np.array([100, 200, 400, 800]) * 1e-6
@@ -20,7 +20,7 @@ PHASE_STEPS = np.array([-50, -25, 0, 25, 50]) * 1e-3
 def phase_estimates(wait, detuning, params):
     """Return phase and standard error (rad) for phase-cycled Ramsey and tagged I/X."""
     p = replace(params, T=wait)
-    reference = replace(p, mirror_phase=0.0, analysis_phase=0.0)
+    reference = replace(p, mirror_phase=0.0, analysis_phase=0.0, analysis_i_offset=0.0)
     # A signed detuning dither calibrates each method's gain at its actual wait.
     ramsey_slope = (predict(1, "I", reference)[1] - predict(-1, "I", reference)[1]) / 2
     tagged_slope = (conditional_y(1, reference)[0] - conditional_y(-1, reference)[0]) / 2
@@ -93,13 +93,14 @@ def main():
                         help="also save the five-point injection forecast as SVG")
     parser.add_argument("--calibration-shots-per-cell", type=int, default=100_000,
                         help="shots per method and phase setting for the injection figure")
+    add_history_arguments(parser)
     args = parser.parse_args()
     if min(args.shots_per_cell, args.calibration_shots_per_cell) < 2:
         parser.error("each cell needs at least two shots")
     if not np.all(np.isfinite([args.detuning, args.analysis_phase, args.mirror_phase])):
         parser.error("detuning and phases must be finite")
     p = replace(DEFAULT, shots=args.shots_per_cell, analysis_phase=args.analysis_phase,
-                mirror_phase=args.mirror_phase)
+                mirror_phase=args.mirror_phase, **history_arguments(parser, args))
     scan = [phase_estimates(t, args.detuning, p) for t in WAITS]
     phases = np.array([phase for phase, _ in scan])
     errors = np.array([se for _, se in scan])

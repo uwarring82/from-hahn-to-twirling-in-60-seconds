@@ -174,7 +174,8 @@ def test_cli_scan_and_shot_allocation():
         params = {k: v["value"] for k, v in meta["parameters"].items()}
         assert params == dict(T=0.083, rabi=60000, area=1.02, jitter=0,
                               vis=0.85, shots=1001, closing=-1, gh_nodes=24, analysis_phase=0.12,
-                              mirror_phase=-0.03)
+                              mirror_phase=-0.03, analysis_i_offset=0.0, history_amplitude=0.0,
+                              history_tau=100e-6, pulse_gap=0.0)
         assert meta["parameters"]["analysis_phase"]["unit"] == "rad"
         assert meta["parameters"]["mirror_phase"]["unit"] == "rad"
         assert meta["derived"]["conditional_y_branch_shots"] == {"I": 500, "X": 501}
@@ -230,3 +231,35 @@ if __name__ == "__main__":
         test()
         print("ok ", test.__name__)
     print(f"{len(tests)} checks passed")
+
+
+def test_terminal_phase_difference_has_half_weight_and_reverses_sign():
+    for i, x, tagged_hz in [(20, 20, -0.00013), (20, 0, 7.96325),
+                            (0, 20, -7.96338), (40, 0, 15.92332)]:
+        p = replace(P, analysis_phase=x / 1000, analysis_i_offset=(i - x) / 1000)
+        phases, _ = pilot.phase_estimates(p.T, 0, p)
+        assert abs(phases[1] / (2 * np.pi * p.T) - tagged_hz) < 1e-5
+
+
+def test_pulse_history_matches_independent_ideal_angles():
+    p = replace(et.IDEAL, T=200e-6, pulse_gap=5e-6, history_amplitude=0.020,
+                history_tau=150e-6, analysis_i_offset=0.012, mirror_phase=-0.006)
+    t, g = p.T, p.pulse_gap
+    h = lambda off: p.history_amplitude * np.exp(-off / p.history_tau)
+    w = 2 * np.pi * 327
+    angles = {
+        "I": w * (t + 2*g) + 0.012 - h(t + 2*g),
+        "X": w * (2*g - t) + 2 * (h(t) - 0.006 - h(g)) - h(g),
+        "echo": 2*g*w + 2 * (h(t/2) - 0.006 - h(t/2 + g)) - h(g),
+    }
+    for mode, angle in angles.items():
+        np.testing.assert_allclose(et.predict(327, mode, p), [np.cos(angle), np.sin(angle), 0], atol=1e-8)
+
+
+def test_pulse_history_biases_wait_scan_even_at_zero_detuning():
+    p = replace(P, shots=125_000, history_amplitude=0.020, history_tau=150e-6, pulse_gap=5e-6)
+    scan = [pilot.phase_estimates(wait, 0, p) for wait in pilot.WAITS]
+    phases, errors = map(np.array, zip(*scan))
+    for j, intercept, slope in [(0, -8.088, 1.860), (1, 15.533, 3.115)]:
+        fit, _ = pilot.fit_line(2*np.pi*pilot.WAITS, phases[:, j], errors[:, j])
+        np.testing.assert_allclose(fit * [1000, 1], [intercept, slope], atol=0.0006)

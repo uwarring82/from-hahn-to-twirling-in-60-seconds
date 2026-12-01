@@ -14,8 +14,19 @@ export const DEFAULT = Object.freeze({
   closing: 1,
   analysis_mrad: 0,
   mirror_mrad: 0,
+  analysis_i_mrad: 0,
+  history_mrad: 0,
+  history_tau_us: 100,
+  gap_us: 0,
   detuning_hz: 0,
 });
+// v1 records written before phase-history controls used these implicit values.
+const HISTORY_DEFAULTS = {
+  analysis_i_mrad: DEFAULT.analysis_i_mrad,
+  history_mrad: DEFAULT.history_mrad,
+  history_tau_us: DEFAULT.history_tau_us,
+  gap_us: DEFAULT.gap_us,
+};
 export const LIMITS = {
   wait_us: [0.1, 1e6],
   rabi_khz: [0.001, 1e6],
@@ -25,6 +36,10 @@ export const LIMITS = {
   shots: [2, 1e9],
   analysis_mrad: [-10000, 10000],
   mirror_mrad: [-10000, 10000],
+  analysis_i_mrad: [-10000, 10000],
+  history_mrad: [-10000, 10000],
+  history_tau_us: [0.001, 1e6],
+  gap_us: [0, 1e6],
   detuning_hz: [-1e6, 1e6],
 };
 // Positive abscissae and weights for N(0,1), from numpy.hermgauss(24).
@@ -82,14 +97,28 @@ export function vectors(f, p) {
   const drive = rabi * (1 + p.area_error_pct / 100),
     duration = 0.5 / rabi;
   const mean = Array.from({ length: 3 }, () => [0, 0, 0]);
+  // The settled preparation defines zero physical azimuth. A positive
+  // analyser-axis error subtracts from the measured spin angle.
+  const h = (offUs) => (p.history_mrad / 1000) * Math.exp(-offUs / p.history_tau_us);
+  const gap = h(p.gap_us),
+    half = h(p.wait_us / 2);
+  const openEcho = h(p.gap_us + p.wait_us / 2),
+    betweenX = h(p.wait_us);
+  const mirror = p.mirror_mrad / 1000,
+    analysis = p.analysis_mrad / 1000;
+  const terminalI = analysis + p.analysis_i_mrad / 1000 - h(p.wait_us + 2 * p.gap_us);
   function sample(offset, weight) {
     const phi = TAU * offset * t,
-      start = [1, 0, 0];
-    const open = (v) => pulse(v, drive, offset, 0, duration);
-    const close = (v) => pulse(v, p.closing * drive, offset, p.mirror_mrad / 1000, duration);
-    const i = precess(start, phi),
-      x = close(precess(open(start), phi));
-    const echo = close(precess(open(precess(start, phi / 2)), phi / 2));
+      guard = TAU * offset * p.gap_us * 1e-6;
+    const start = [1, 0, 0];
+    const open = (v, phase) => pulse(v, drive, offset, phase, duration);
+    const close = (v, phase) => pulse(v, p.closing * drive, offset, mirror + phase, duration);
+    const i = precess(start, phi + 2 * guard);
+    const x = precess(close(precess(open(precess(start, guard), gap), phi), betweenX), guard);
+    const echo = precess(
+      close(precess(open(precess(start, guard + phi / 2), openEcho), phi / 2), half),
+      guard,
+    );
     [echo, i, x].forEach((v, m) =>
       v.forEach((value, k) => {
         mean[m][k] += weight * value;
@@ -102,8 +131,8 @@ export function vectors(f, p) {
       sample(f - node * p.jitter_hz, weight);
       sample(f + node * p.jitter_hz, weight);
     }
-  const [echo, i, x] = mean.map((v) =>
-    precess(v, p.analysis_mrad / 1000).map((a) => (a * p.contrast_pct) / 100),
+  const [echo, i, x] = mean.map((v, index) =>
+    precess(v, index === 1 ? terminalI : analysis - gap).map((a) => (a * p.contrast_pct) / 100),
   );
   return { echo, pooled: i.map((a, k) => (a + x[k]) / 2), i, x };
 }
@@ -121,7 +150,7 @@ function signed(v, shots) {
 }
 
 function slopes(p) {
-  const ref = { ...p, analysis_mrad: 0, mirror_mrad: 0 };
+  const ref = { ...p, analysis_mrad: 0, analysis_i_mrad: 0, mirror_mrad: 0 };
   const pos = signed(vectors(1, ref), p.shots),
     neg = signed(vectors(-1, ref), p.shots);
   const result = [(pos.ramsey - neg.ramsey) / 2, (pos.tagged - neg.tagged) / 2];
@@ -246,7 +275,8 @@ export function readRecord(data) {
     throw Error('A run name must contain 1–80 characters.');
   if (typeof data.saved_at !== 'string' || !Number.isFinite(Date.parse(data.saved_at)))
     throw Error('The run date is invalid.');
-  const settings = Object.fromEntries(Object.keys(DEFAULT).map((k) => [k, data.settings?.[k]]));
+  const inputs = { ...HISTORY_DEFAULTS, ...data.settings };
+  const settings = Object.fromEntries(Object.keys(DEFAULT).map((k) => [k, inputs[k]]));
   validate(settings);
   return {
     format: FORMAT,

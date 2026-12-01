@@ -53,6 +53,10 @@ class Params:
                            # -1: a phase-reversed pulse closes it (X.X^-1)
     gh_nodes: int = 24     # Gauss-Hermite nodes for the jitter average
     analysis_phase: float = 0.0  # common phase added at readout, radians
+    analysis_i_offset: float = 0.0  # additional terminal phase on I / ordinary Ramsey, rad
+    history_amplitude: float = 0.0  # physical RF azimuth at switch-on relative to settled, rad
+    history_tau: float = 100e-6     # off-time scale of phase relaxation, s
+    pulse_gap: float = 0.0          # free guard interval at either end of the sequence, s
     mirror_phase: float = 0.0    # closing minus opening drive azimuth, radians, before closing sign
 
 
@@ -61,6 +65,7 @@ IDEAL = Params(rabi=1e12, area=1.0, jitter=0.0, vis=1.0)
 
 PARAM_UNITS = {
     "T": "s", "rabi": "Hz", "area": "1", "jitter": "Hz", "vis": "1",
+    "analysis_i_offset": "rad", "history_amplitude": "rad", "history_tau": "s", "pulse_gap": "s",
     "shots": "1", "closing": "1", "gh_nodes": "1", "analysis_phase": "rad", "mirror_phase": "rad",
 }
 
@@ -77,6 +82,22 @@ def evolve(v, drive, offset, duration, drive_phase=0.0):
             + axis * np.dot(axis, v) * (1 - np.cos(angle)))
 
 
+def pulse_phases(p, mode):
+    """Opening, closing and additive terminal phases for one RF history.
+
+    Preparation follows a long RF-off interval and defines zero azimuth.
+    Positive physical analyser azimuth subtracts from the observed spin angle.
+    """
+    def h(off_time):
+        return p.history_amplitude * np.exp(-off_time / p.history_tau)
+
+    if mode == "I":
+        return 0.0, 0.0, p.analysis_phase + p.analysis_i_offset - h(p.T + 2 * p.pulse_gap)
+    before = p.pulse_gap + (p.T / 2 if mode == "echo" else 0)
+    between = p.T / 2 if mode == "echo" else p.T
+    return h(before), p.mirror_phase + h(between), p.analysis_phase - h(p.pulse_gap)
+
+
 def sequence(offset, mode, p=DEFAULT):
     """Final Bloch vector for one shot at a fixed detuning ``offset`` (Hz)."""
     if mode not in MODES:
@@ -87,14 +108,15 @@ def sequence(offset, mode, p=DEFAULT):
         return evolve(v, sign * p.area * p.rabi, offset, 0.5 / p.rabi, phase)
 
     def free(v, t):
-        return evolve(v, 0.0, offset, t)
+        return evolve(v, 0.0, offset, t) if t else v
 
-    if mode == "echo":
-        # The closing pulse returns the toggling frame to the analysis frame.
-        return pulse(free(pulse(free(v, p.T / 2)), p.T / 2), p.closing, p.mirror_phase)
-    if mode == "X":
-        return pulse(free(pulse(v), p.T), p.closing, p.mirror_phase)
-    return free(v, p.T)
+    if mode == "I":
+        return free(v, p.T + 2 * p.pulse_gap)
+    opening, closing, _ = pulse_phases(p, mode)
+    first = p.T / 2 if mode == "echo" else 0
+    v = pulse(free(v, p.pulse_gap + first), phase=opening)
+    v = pulse(free(v, p.T - first), p.closing, closing)
+    return free(v, p.pulse_gap)
 
 
 def predict(offset, mode, p=DEFAULT):
@@ -107,7 +129,8 @@ def predict(offset, mode, p=DEFAULT):
         mean = sum(w * sequence(offset + np.sqrt(2) * p.jitter * x, mode, p)
                    for x, w in zip(nodes, weights))
     x, y, z = mean
-    c, s = np.cos(p.analysis_phase), np.sin(p.analysis_phase)
+    _, _, terminal = pulse_phases(p, mode)
+    c, s = np.cos(terminal), np.sin(terminal)
     return p.vis * np.array([c * x - s * y, s * x + c * y, z])
 
 
@@ -152,16 +175,12 @@ def conditional_y(offset, p=DEFAULT):
 
 def check_ideal_limit(p=DEFAULT):
     """Check ideal echo and pooled vectors for the selected mirror and readout phases."""
-    ideal = replace(IDEAL, T=p.T, rabi=IDEAL.rabi * DEFAULT.T / p.T,
-                    analysis_phase=p.analysis_phase, mirror_phase=p.mirror_phase, closing=p.closing)
-    echo_angle = p.analysis_phase + 2 * p.mirror_phase
-    pool_angle = p.analysis_phase + p.mirror_phase
-    pool_axis = np.array([np.cos(pool_angle), np.sin(pool_angle)])
-    for f in np.linspace(0, 2 / p.T * 0.25, 5):
-        echo, twirl = signals(f, ideal)
-        assert np.allclose(echo[:2], [np.cos(echo_angle), np.sin(echo_angle)], atol=1e-7), f
-        assert np.allclose(twirl[:2], np.cos(2 * np.pi * f * p.T - p.mirror_phase) * pool_axis,
-                           atol=1e-7), f
+    ideal = replace(p, rabi=IDEAL.rabi * DEFAULT.T / p.T, area=1, jitter=0, vis=1)
+    for f in np.linspace(0, 0.5 / p.T, 5):
+        for mode, signed_wait in [("I", p.T), ("X", -p.T), ("echo", 0)]:
+            opening, closing, terminal = pulse_phases(p, mode)
+            angle = 2 * np.pi * f * (signed_wait + 2 * p.pulse_gap) + terminal + 2 * (closing - opening)
+            assert np.allclose(predict(f, mode, ideal), [np.cos(angle), np.sin(angle), 0], atol=1e-7), f
 
 
 def scan(offsets, p=DEFAULT):
@@ -268,6 +287,24 @@ def write_figure(path, table, p=DEFAULT):
     return matplotlib.__version__
 
 
+def add_history_arguments(parser):
+    parser.add_argument("--analysis-i-offset", type=float, default=DEFAULT.analysis_i_offset,
+                        help="additional terminal phase on I and ordinary Ramsey, in radians")
+    parser.add_argument("--history-amplitude", type=float, default=DEFAULT.history_amplitude,
+                        help="RF azimuth at zero off-time relative to settled phase, in radians")
+    parser.add_argument("--history-tau", type=float, default=DEFAULT.history_tau,
+                        help="RF phase relaxation time in seconds")
+    parser.add_argument("--pulse-gap", type=float, default=DEFAULT.pulse_gap,
+                        help="RF-off guard interval at each end of the sequence, in seconds")
+
+
+def history_arguments(parser, args):
+    settings = {k: getattr(args, k) for k in ("analysis_i_offset", "history_amplitude", "history_tau", "pulse_gap")}
+    if not all(np.isfinite(v) for v in settings.values()) or args.history_tau <= 0 or args.pulse_gap < 0:
+        parser.error("history inputs must be finite, with a positive time constant and a nonnegative gap")
+    return settings
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--outdir", type=Path, default=Path(__file__).parent,
@@ -286,6 +323,7 @@ def main(argv=None):
                         help="common phase added after the sequence, in radians")
     parser.add_argument("--mirror-phase", type=float, default=DEFAULT.mirror_phase,
                         help="additional azimuth of the closing pi pulse relative to the opening one, in radians")
+    add_history_arguments(parser)
     args = parser.parse_args(argv)
     if not all(np.isfinite(v) for v in (args.T, args.rabi, args.area, args.jitter,
                                         args.vis, args.analysis_phase, args.mirror_phase)):
@@ -296,7 +334,7 @@ def main(argv=None):
         parser.error("visibility must be in [0, 1] and shots must allow at least one per branch")
     p = Params(T=args.T, rabi=args.rabi, area=args.area, jitter=args.jitter,
                vis=args.vis, shots=args.shots, closing=args.closing,
-               analysis_phase=args.analysis_phase, mirror_phase=args.mirror_phase)
+               analysis_phase=args.analysis_phase, mirror_phase=args.mirror_phase, **history_arguments(parser, args))
     offsets = np.linspace(0, 2 * null_detuning(p), 101)
     table = scan(offsets, p)
     print("detuning_hz  echo_x  echo_y  twirl_x  twirl_y")

@@ -48,6 +48,22 @@
       "value": 0.0,
       "unit": "rad"
     },
+    "analysis_i_offset": {
+      "value": 0.0,
+      "unit": "rad"
+    },
+    "history_amplitude": {
+      "value": 0.0,
+      "unit": "rad"
+    },
+    "history_tau": {
+      "value": 0.0001,
+      "unit": "s"
+    },
+    "pulse_gap": {
+      "value": 0.0,
+      "unit": "s"
+    },
     "mirror_phase": {
       "value": 0.0,
       "unit": "rad"
