@@ -52,6 +52,7 @@ The [simulation lab](simulator.html) runs locally in the browser. Download JSON 
 |---|---|
 | `README.md` | The 60-second summary |
 | [TEAM.md](TEAM.md) | Prediction exercise, reproducible commands and experimental tasks |
+| [Maintainer handoff](HANDOFF.md) | CI checks for the physics and Pages, followed by FAIR run metadata and release archiving |
 | `echo_twirl_perspective.md` | Perspective and experimental proposal (discussion draft) |
 | `echo_twirl.py` | Finite-pulse Bloch model; regenerates the three files below |
 | [sensing_pilot.py](sensing_pilot.py) | Forecast phase intercepts and slope uncertainties for the four-wait bias scan |

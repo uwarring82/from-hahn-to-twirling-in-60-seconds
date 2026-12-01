@@ -15,6 +15,8 @@ With ideal pulses, branch X is Ramsey at −δ. Both branches have the same X qu
 
 [Open the simulation lab](simulator.html?run=reference-sweep.json) to reproduce the reference sweep, run the sensing pilot or reopen a shared run.
 
+For the next maintainer, the [CI and FAIR handoff](HANDOFF.md) sets out two pull requests and how to verify each one.
+
 ## Reproduce or change the experiment
 
 Run from the repository root in a Python environment. Each run writes the scan, parameters and figure to its own directory.
