@@ -1,5 +1,7 @@
 # From Hahn to Twirling in 60 Seconds
 
+[Research workbench · theory, experiment and numerics](https://uwarring82.github.io/from-hahn-to-twirling-in-60-seconds/research/) — explore polarisation-resolved ²⁵Mg⁺ scattering, calibrate a session and refit fluorescence counts. [Calibration guide](mg25-calibration.md)
+
 [Open the simulation lab](simulator.html) to vary the pulse sequence, download predictions or save a run in the repository.
 
 [Start here · predict the outcome, reproduce the baseline and explore open work](TEAM.md)

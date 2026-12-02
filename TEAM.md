@@ -13,6 +13,8 @@ With ideal pulses, branch X is Ramsey at −δ. Both branches have the same X qu
 
 [Simulation and parameter record](echo_twirl.json) · [Experiment and literature](echo_twirl_perspective.md) · [Source verification](REVIEW.md) · [Open work](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues)
 
+[Choose a research route](research/index.html) for the echo–twirl derivation, a calibration plan for an individual ion experiment, or a runnable scattering benchmark.
+
 [Open the simulation lab](simulator.html?run=reference-sweep.json) to reproduce the reference sweep, run the sensing pilot or reopen a shared run.
 
 For the next maintainer, the [CI and FAIR handoff](HANDOFF.md) sets out two pull requests and how to verify each one.

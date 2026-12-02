@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#193a34" />
+    <title>Research workbench · Hahn &amp; Twirl</title>
+    <link rel="stylesheet" href="workbench.css" />
+    <script defer src="workbench.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="../">∿ &nbsp; Hahn &amp; Twirl</a
+        ><a href="../simulator.html">Simulation lab</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <h1>Research workbench</h1>
+      <p class="lead">
+        What does an ion remember after an echo, a change of frame, or a
+        scattered photon? Choose a route into the project, then compare the
+        predictions with your experiment.
+      </p>
+      <section class="routes" aria-label="Contributor routes">
+        <article>
+          <h2>Theory</h2>
+          <p>
+            Derive what survives the frame average. For scattering, identify
+            which final populations can distinguish the probes and which paths
+            interfere.
+          </p>
+          <a href="../echo-twirl-relation.html">Echo and channel twirl ↗</a
+          ><a href="../mg25-calibration.html#theory-and-scope"
+            >Scattering amplitudes &amp; limits ↗</a
+          >
+        </article>
+        <article>
+          <h2>Experiment</h2>
+          <p>
+            Measure the probe frequencies, polarisation at the ion and
+            state-dependent readout. Use probe-off shots to separate preparation
+            and mapping errors.
+          </p>
+          <a href="../mg25-calibration.html#record-the-session"
+            >Session calibration guide ↗</a
+          ><a href="../twirling-in-sensing.html">Four-wait sensing pilot ↗</a>
+        </article>
+        <article>
+          <h2>Numerics</h2>
+          <p>
+            Reproduce the example, substitute a calibration profile, then
+            estimate the hidden beam fraction from independent fluorescence
+            counts.
+          </p>
+          <a href="../mg25-calibration.html#run-inspect-and-refit"
+            >Run and refit the benchmark ↗</a
+          ><a href="../simulator.html?run=synthetic-projection-budget.json"
+            >Open the seeded Ramsey pilot ↗</a
+          >
+        </article>
+      </section>
+      <section class="study" aria-labelledby="study-title">
+        <div class="sectionheading">
+          <div>
+            <p class="kicker">²⁵Mg⁺ scattering</p>
+            <h2 id="study-title">What changes when the probe scatters?</h2>
+          </div>
+          <a href="../mg25-scattering-benchmark.html">White paper ↗</a>
+        </div>
+        <p>
+          Prepare <b>b = |3,+3⟩</b> or <b>r = |2,+2⟩</b>. Compare emission, loss
+          of the prepared state, and transfer into the other F manifold during
+          the weak probe. Each probability is per exposure.
+        </p>
+        <div class="controls">
+          <label
+            >Probe<select id="beam">
+              <option value="bdx">BDx · D2</option>
+              <option value="red">Red repumper · D1</option>
+            </select></label
+          >
+          <label
+            >Incident polarisation<select id="mix">
+              <option value="profile">From profile</option>
+              <option value="pure">Pure σ⁺</option>
+              <option value="pi_1pct">99% σ⁺ · 1% π</option>
+              <option value="minus_1pct">99% σ⁺ · 1% σ⁻</option>
+            </select></label
+          >
+          <label class="upload"
+            >Open population result JSON<input
+              id="file"
+              type="file"
+              accept=".json,application/json"
+          /></label>
+        </div>
+        <p id="status" role="status">Loading the illustrative profile…</p>
+        <p id="notice" role="alert"></p>
+        <div class="scroll">
+          <table id="predictions">
+            <caption>
+              Weak-probe predictions
+            </caption>
+            <thead>
+              <tr>
+                <th>Prepared state</th>
+                <th>Any emission</th>
+                <th>Leave state</th>
+                <th>Change F</th>
+                <th>Predicted bright probability</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="budget"></p>
+        <div class="resources">
+          <a href="example-profile.json" download>Example profile</a
+          ><a href="example-counts.csv" download>Synthetic counts CSV</a
+          ><a href="example-result.json" download>Example result JSON</a>
+        </div>
+        <code class="command"
+          >python mg25_benchmark.py research/example-profile.json --counts
+          research/example-counts.csv --out build/scattering.json</code
+        >
+        <p id="fit"></p>
+      </section>
+      <section aria-labelledby="cal-title">
+        <div class="sectionheading">
+          <h2 id="cal-title">Calibration for this experiment</h2>
+          <a href="../mg25-calibration.html">Methods &amp; units ↗</a>
+        </div>
+        <p>
+          Read the status for the loaded profile. Assumed values need a
+          measurement before using the forecast to allocate ion time.
+        </p>
+        <div class="scroll">
+          <table id="calibrations">
+            <thead>
+              <tr>
+                <th>Input</th>
+                <th>Status</th>
+                <th>Measurement to perform</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <noscript
+          ><p>
+            Open the calibration guide for the full input list and use the
+            Python command above to generate predictions.
+          </p></noscript
+        >
+      </section>
+      <footer>
+        <a
+          href="https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/17"
+          >Discuss the scattering benchmark on #17 ↗</a
+        ><a href="../TEAM.html">Team &amp; other open questions ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

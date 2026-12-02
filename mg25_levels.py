@@ -47,14 +47,14 @@ def _delta(a, b, c):
     return Fraction(_fact(a + b - c) * _fact(a - b + c) * _fact(-a + b + c), _fact(a + b + c + 1))
 
 
-def wigner_3j_squared(j1, j2, j3, m1, m2, m3):
-    """Square of the 3j symbol, as an exact Fraction."""
+def _three_j_terms(j1, j2, j3, m1, m2, m3):
+    """Exact prefactor and signed Racah sum, including the 3j phase."""
     j1, j2, j3, m1, m2, m3 = map(Fraction, (j1, j2, j3, m1, m2, m3))
     if m1 + m2 + m3 != 0 or not _triangle(j1, j2, j3):
-        return Fraction(0)
+        return Fraction(0), Fraction(0)
     if any(abs(m) > j or (j - m).denominator != 1
            for j, m in ((j1, m1), (j2, m2), (j3, m3))):
-        return Fraction(0)
+        return Fraction(0), Fraction(0)
     pre = _delta(j1, j2, j3) * _fact(j1 + m1) * _fact(j1 - m1) * _fact(j2 + m2) * _fact(j2 - m2) \
         * _fact(j3 + m3) * _fact(j3 - m3)
     total = Fraction(0)
@@ -69,7 +69,19 @@ def wigner_3j_squared(j1, j2, j3, m1, m2, m3):
                 den *= _fact(a)
             total += Fraction((-1) ** k, den)
         k += 1
+    return pre, (-total if int(j1 - j2 - m3) % 2 else total)
+
+
+def wigner_3j_squared(j1, j2, j3, m1, m2, m3):
+    """Square of the 3j symbol, as an exact Fraction."""
+    pre, total = _three_j_terms(j1, j2, j3, m1, m2, m3)
     return pre * total * total
+
+
+def wigner_3j(j1, j2, j3, m1, m2, m3):
+    """Signed 3j symbol for coherent sums of dipole amplitudes."""
+    pre, total = _three_j_terms(j1, j2, j3, m1, m2, m3)
+    return sqrt(pre) * float(total)
 
 
 def wigner_6j_squared(j1, j2, j3, j4, j5, j6):

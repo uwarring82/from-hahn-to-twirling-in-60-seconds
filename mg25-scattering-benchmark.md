@@ -4,6 +4,8 @@
 
 Can the final state of one ion distinguish a photon scattered during weak BDx illumination from one scattered during illumination by a selected D1 repumper? The proposed comparison holds the scattering probability fixed for a reference preparation. It asks how much information an echo supplies, how much a measurement of population transfer adds, and whether keeping the I/X frame label improves either estimate at the same acquisition time.
 
+[Run the population benchmark](research/index.html) · [Measurements required for an individual experiment](mg25-calibration.md)
+
 ## What the ion can record
 
 In the ideal echo model of Clos et al., a phase-erasing excitation makes the normally dark output occur with probability ½ conditional on that event. Two sources can therefore give the same echo signal. For elastic scattering, even the loss of coherence per event depends on the difference of the scattering amplitudes from the two qubit levels. Inferring an emission probability from contrast requires a model of those amplitudes. [Clos et al., PRL 112, 113003 (2014)](https://doi.org/10.1103/PhysRevLett.112.113003) · [Uys et al., PRL 105, 200401 (2010)](https://doi.org/10.1103/PhysRevLett.105.200401)

@@ -1,0 +1,123 @@
+{
+  "format": "mg25-calibration/v1",
+  "experiment": "Illustrative Mg-25 session",
+  "inputs": {
+    "field_mT": {
+      "status": "assumed",
+      "value": 0.58,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "bright_counts": {
+      "status": "assumed",
+      "value": {
+        "2,-2": [
+          10,
+          1000
+        ],
+        "2,-1": [
+          10,
+          1000
+        ],
+        "2,0": [
+          10,
+          1000
+        ],
+        "2,1": [
+          10,
+          1000
+        ],
+        "2,2": [
+          10,
+          1000
+        ],
+        "3,-3": [
+          990,
+          1000
+        ],
+        "3,-2": [
+          990,
+          1000
+        ],
+        "3,-1": [
+          990,
+          1000
+        ],
+        "3,0": [
+          990,
+          1000
+        ],
+        "3,1": [
+          990,
+          1000
+        ],
+        "3,2": [
+          990,
+          1000
+        ],
+        "3,3": [
+          990,
+          1000
+        ]
+      },
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "bdx_polarisation": {
+      "status": "assumed",
+      "value": [
+        0.99,
+        0.008,
+        0.002
+      ],
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "bdx_detuning_MHz": {
+      "status": "assumed",
+      "value": -20.9,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "bdx_reference_probability": {
+      "status": "assumed",
+      "value": 0.2,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "bdx_cycle_ms": {
+      "status": "assumed",
+      "value": 5.0,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "red_polarisation": {
+      "status": "assumed",
+      "value": [
+        0.99,
+        0.008,
+        0.002
+      ],
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "red_detuning_MHz": {
+      "status": "assumed",
+      "value": 0.0,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "red_reference_probability": {
+      "status": "assumed",
+      "value": 0.1,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    },
+    "red_cycle_ms": {
+      "status": "assumed",
+      "value": 5.0,
+      "source": "Illustrative design input. Synthetic counts for readout.",
+      "uncertainty": "Uncalibrated"
+    }
+  }
+}

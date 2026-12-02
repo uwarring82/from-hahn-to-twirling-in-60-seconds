@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added the [research workbench](research/index.html), finite-field weak-probe population model, independent fluorescence-template fit and [per-experiment calibration workflow](mg25-calibration.md).
+
 - Added `mg25_levels.py` and `test_mg25_levels.py` (eight checks, pure Python). They give exact ²⁵Mg⁺ line strengths and decay branching and a first-order transfer estimate for the scattering benchmark. A [lab note](lab-notes/2026-12-02-mg25-red-transition.md) proposes σ⁺ D1 on F = 2 → F′ = 3 with r = |2,+2⟩ and direct F = 3 readout.
 - Added `arm_estimates` to `frame_schedule.py`. In a complete eight-shot Thue–Morse block the tagged difference cancels a common offset through quadratic order and retains the mean signed response. The pooled mean cancels the signed response through quadratic order and retains the mean offset. The [frame-schedule lab note](lab-notes/2026-12-02-frame-schedules.md#which-drift-each-arm-rejects-added-after-review-2-december-2026) and `TEAM.md` state this mirror symmetry.
 - Added [lab notes](lab-notes/README.md): dated records of the discussion behind the echo–twirl relation, of a comparison between processing and sensing, and of the choice of frame schedule.

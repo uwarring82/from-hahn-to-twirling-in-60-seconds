@@ -1,0 +1,478 @@
+{
+  "format": "mg25-populations/v1",
+  "model": "mg25-weak-probe/v1",
+  "profile": {
+    "format": "mg25-calibration/v1",
+    "experiment": "Illustrative Mg-25 session",
+    "inputs": {
+      "field_mT": {
+        "status": "assumed",
+        "value": 0.58,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "bright_counts": {
+        "status": "assumed",
+        "value": {
+          "2,-2": [
+            10,
+            1000
+          ],
+          "2,-1": [
+            10,
+            1000
+          ],
+          "2,0": [
+            10,
+            1000
+          ],
+          "2,1": [
+            10,
+            1000
+          ],
+          "2,2": [
+            10,
+            1000
+          ],
+          "3,-3": [
+            990,
+            1000
+          ],
+          "3,-2": [
+            990,
+            1000
+          ],
+          "3,-1": [
+            990,
+            1000
+          ],
+          "3,0": [
+            990,
+            1000
+          ],
+          "3,1": [
+            990,
+            1000
+          ],
+          "3,2": [
+            990,
+            1000
+          ],
+          "3,3": [
+            990,
+            1000
+          ]
+        },
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "bdx_polarisation": {
+        "status": "assumed",
+        "value": [
+          0.99,
+          0.008,
+          0.002
+        ],
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "bdx_detuning_MHz": {
+        "status": "assumed",
+        "value": -20.9,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "bdx_reference_probability": {
+        "status": "assumed",
+        "value": 0.2,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "bdx_cycle_ms": {
+        "status": "assumed",
+        "value": 5.0,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "red_polarisation": {
+        "status": "assumed",
+        "value": [
+          0.99,
+          0.008,
+          0.002
+        ],
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "red_detuning_MHz": {
+        "status": "assumed",
+        "value": 0.0,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "red_reference_probability": {
+        "status": "assumed",
+        "value": 0.1,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      },
+      "red_cycle_ms": {
+        "status": "assumed",
+        "value": 5.0,
+        "source": "Illustrative design input. Synthetic counts for readout.",
+        "uncertainty": "Uncalibrated"
+      }
+    }
+  },
+  "calibration": {
+    "field_mT": "assumed",
+    "bright_counts": "assumed",
+    "bdx_polarisation": "assumed",
+    "bdx_detuning_MHz": "assumed",
+    "bdx_reference_probability": "assumed",
+    "bdx_cycle_ms": "assumed",
+    "red_polarisation": "assumed",
+    "red_detuning_MHz": "assumed",
+    "red_reference_probability": "assumed",
+    "red_cycle_ms": "assumed"
+  },
+  "beams": {
+    "bdx": {
+      "profile": {
+        "b": {
+          "emission": 0.09937211124775172,
+          "leave_initial": 0.00019675363008077985,
+          "final_population": {
+            "3,1": 4.328711792584598e-06,
+            "2,1": 4.507926078587136e-07,
+            "3,2": 0.00016169417272255356,
+            "2,2": 3.0279952957782966e-05,
+            "3,3": 0.9998032463699192
+          },
+          "to_other_F": 3.073074556564168e-05,
+          "bright_bounds": [
+            0.9899698838693457,
+            0.9899698838693457
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031458075162783335
+        },
+        "r": {
+          "emission": 1.3554200101495018e-05,
+          "leave_initial": 7.443981047893631e-06,
+          "final_population": {
+            "3,0": 8.452008266576469e-13,
+            "2,0": 2.177014252859041e-12,
+            "3,1": 3.715153035059155e-09,
+            "2,1": 9.181693225001971e-09,
+            "3,2": 1.8946751800166273e-06,
+            "2,2": 0.9999925560189521,
+            "3,3": 5.536405999401864e-06
+          },
+          "to_other_F": 7.434797177654377e-06,
+          "bright_bounds": [
+            0.010007286101234102,
+            0.010007286101234102
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031464031226247583
+        }
+      },
+      "pure": {
+        "b": {
+          "emission": 0.10000000000000016,
+          "leave_initial": 0.0,
+          "final_population": {
+            "3,3": 1.0
+          },
+          "to_other_F": 0.0,
+          "bright_bounds": [
+            0.99,
+            0.99
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003146426544510456
+        },
+        "r": {
+          "emission": 1.3461031313188959e-05,
+          "leave_initial": 7.455542526964335e-06,
+          "final_population": {
+            "3,2": 1.9099192854950832e-06,
+            "2,2": 0.9999925444574731,
+            "3,3": 5.545623241469252e-06
+          },
+          "to_other_F": 7.455542526964335e-06,
+          "bright_bounds": [
+            0.010007306431676426,
+            0.010007306431676426
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003146403086247666
+        }
+      },
+      "pi_1pct": {
+        "b": {
+          "emission": 0.099436753297611,
+          "leave_initial": 0.00022274591509913836,
+          "final_population": {
+            "3,2": 0.0001893970229879734,
+            "2,2": 3.3348892111164956e-05,
+            "3,3": 0.9997772540849008
+          },
+          "to_other_F": 3.3348892111164956e-05,
+          "bright_bounds": [
+            0.989967318085731,
+            0.989967318085731
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003145725749046215
+        },
+        "r": {
+          "emission": 1.353750512905e-05,
+          "leave_initial": 7.451395000316621e-06,
+          "final_population": {
+            "3,1": 3.5999325962321576e-09,
+            "2,1": 8.988580831093442e-09,
+            "3,2": 1.890840739900605e-06,
+            "2,2": 0.9999925486049998,
+            "3,3": 5.54796574698869e-06
+          },
+          "to_other_F": 7.4424064194855275e-06,
+          "bright_bounds": [
+            0.010007293558291096,
+            0.010007293558291096
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031464030992974807
+        }
+      },
+      "minus_1pct": {
+        "b": {
+          "emission": 0.09911354304831466,
+          "leave_initial": 9.278449000734576e-05,
+          "final_population": {
+            "3,1": 2.164355896292299e-05,
+            "2,1": 2.253963039293568e-06,
+            "3,2": 5.088277166087419e-05,
+            "2,2": 1.8004196344255015e-05,
+            "3,3": 0.9999072155099926
+          },
+          "to_other_F": 2.0258159383548583e-05,
+          "bright_bounds": [
+            0.989980147003804,
+            0.989980147003804
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031461346102567233
+        },
+        "r": {
+          "emission": 1.3620979991275089e-05,
+          "leave_initial": 7.414325238201675e-06,
+          "final_population": {
+            "3,0": 4.226004133288234e-12,
+            "2,0": 1.0885071264295205e-11,
+            "3,1": 4.176034790367143e-09,
+            "2,1": 9.954142800636086e-09,
+            "3,2": 1.9100129404807148e-06,
+            "2,2": 0.9999925856747618,
+            "3,3": 5.4901670090545596e-06
+          },
+          "to_other_F": 7.4043602103297746e-06,
+          "bright_bounds": [
+            0.010007256273006124,
+            0.010007256273006124
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031464032159338753
+        }
+      }
+    },
+    "red": {
+      "profile": {
+        "b": {
+          "emission": 9.03695624084857e-08,
+          "leave_initial": 5.1903150833156456e-08,
+          "final_population": {
+            "3,1": 2.263012296851461e-11,
+            "2,1": 4.4443983817310224e-11,
+            "3,2": 8.396123895013343e-09,
+            "2,2": 4.343995283135729e-08,
+            "3,3": 0.9999999480968492
+          },
+          "to_other_F": 4.34843968151746e-08,
+          "bright_bounds": [
+            0.9899999573852911,
+            0.9899999573852911
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031464263812010077
+        },
+        "r": {
+          "emission": 0.0992865806216846,
+          "leave_initial": 0.044402667218937375,
+          "final_population": {
+            "3,0": 3.0783929428836223e-06,
+            "2,0": 3.0229579973470947e-06,
+            "3,1": 5.112001160838777e-05,
+            "2,1": 0.00010350140576787236,
+            "3,2": 0.011210148880838162,
+            "2,2": 0.9555973327810626,
+            "3,3": 0.033031795569782724
+          },
+          "to_other_F": 0.04429614285517216,
+          "bright_bounds": [
+            0.05341021999806871,
+            0.05341021999806871
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003008719349311256
+        }
+      },
+      "pure": {
+        "b": {
+          "emission": 0.0,
+          "leave_initial": 0.0,
+          "final_population": {
+            "3,3": 1.0
+          },
+          "to_other_F": 0.0,
+          "bright_bounds": [
+            0.99,
+            0.99
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003146426544510456
+        },
+        "r": {
+          "emission": 0.10000000000000002,
+          "leave_initial": 0.04461424211137901,
+          "final_population": {
+            "3,2": 0.011280908778045669,
+            "2,2": 0.955385757888621,
+            "3,3": 0.03333333333333334
+          },
+          "to_other_F": 0.04461424211137901,
+          "bright_bounds": [
+            0.05372195726915143,
+            0.05372195726915143
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0030080896150654827
+        }
+      },
+      "pi_1pct": {
+        "b": {
+          "emission": 8.142333471328273e-08,
+          "leave_initial": 5.4282223142188494e-08,
+          "final_population": {
+            "3,2": 9.185292113048216e-09,
+            "2,2": 4.5096931029140274e-08,
+            "3,3": 0.9999999457177768
+          },
+          "to_other_F": 4.5096931029140274e-08,
+          "bright_bounds": [
+            0.9899999558050075,
+            0.9899999558050075
+          ],
+          "missing_readout": [],
+          "readout_se": 0.0031464263737154313
+        },
+        "r": {
+          "emission": 0.09934083792474045,
+          "leave_initial": 0.04444459221681555,
+          "final_population": {
+            "3,1": 6.325412644665233e-05,
+            "2,1": 0.0001242266944852417,
+            "3,2": 0.01121736693365525,
+            "2,2": 0.9555554077831845,
+            "3,3": 0.033039744462228404
+          },
+          "to_other_F": 0.044320365522330304,
+          "bright_bounds": [
+            0.053433958211883695,
+            0.053433958211883695
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003008588663649414
+        }
+      },
+      "minus_1pct": {
+        "b": {
+          "emission": 1.2615447318929747e-07,
+          "leave_initial": 4.238686159702829e-08,
+          "final_population": {
+            "3,1": 1.1315061484257306e-10,
+            "2,1": 2.2221991908655113e-10,
+            "3,2": 5.239451022873852e-09,
+            "2,2": 3.681204004022531e-08,
+            "3,3": 0.9999999576131384
+          },
+          "to_other_F": 3.703425995931186e-08,
+          "bright_bounds": [
+            0.9899999637064253,
+            0.9899999637064253
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003146426411143312
+        },
+        "r": {
+          "emission": 0.09906955140946119,
+          "leave_initial": 0.0442349672274247,
+          "final_population": {
+            "3,0": 1.539196471441811e-05,
+            "2,0": 1.5114789986735473e-05,
+            "3,1": 2.583552255329576e-06,
+            "2,1": 2.060025089839506e-05,
+            "3,2": 0.011181276669569817,
+            "2,2": 0.9557650327725753,
+            "3,3": 0.033
+          },
+          "to_other_F": 0.04419925218653957,
+          "bright_bounds": [
+            0.05331526714280878,
+            0.05331526714280878
+          ],
+          "missing_readout": [],
+          "readout_se": 0.003009242116410686
+        }
+      }
+    }
+  },
+  "matched_mean_emission": null,
+  "reference_probabilities": {
+    "bdx": 0.2,
+    "red": 0.1
+  },
+  "five_se_forecast_prepared_r": {
+    "shots_per_beam": 803,
+    "total_seconds": 8.03
+  },
+  "mixture_by_setting": {
+    "prepared-r": {
+      "counts": {
+        "off": [
+          20,
+          2000
+        ],
+        "bdx": [
+          21,
+          2000
+        ],
+        "red": [
+          106,
+          2000
+        ],
+        "blind": [
+          72,
+          2000
+        ]
+      },
+      "probe_off_bright": 0.01,
+      "contrast": -0.042499999999999996,
+      "contrast_se": 0.005520818826229981,
+      "bdx_fraction": 0.4000000000000001,
+      "fraction_se": 0.12305875057234017,
+      "status": "resolved"
+    }
+  }
+}
