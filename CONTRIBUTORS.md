@@ -67,6 +67,8 @@ Before citing them, Claude checked the new sources against arXiv listings or pub
 
 After review of pull request #15, Ulrich Warring delimited the schedule's drift rejection to a common additive offset. Claude then derived and tested the mirror case for the pooled arm (`arm_estimates`, three checks, lab-note section).
 
+During integration of pull request #16, OpenAI Codex corrected the estimator for unsigned frame labels and checked how the pooled residual depends on the position of the fringe extremum within an eight-shot block.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:

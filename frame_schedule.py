@@ -116,6 +116,7 @@ def arm_estimates(labels, offset, response):
     s_n = +1 for label 0 (branch I) and -1 for label 1 (branch X).  offset is
     a per-shot common additive term, such as a readout offset; response is the
     branch-antisymmetric part, such as the signed Y response to a detuning.
+    Both branches must occur. Each term can be a scalar or one value per shot.
     Returns (D, pooled) with D = (mean y | I - mean y | X) / 2.
 
     Over complete binary Thue–Morse blocks of 2^K shots, a polynomial offset of
@@ -124,9 +125,16 @@ def arm_estimates(labels, offset, response):
     reports the plain mean of the offset.
     """
     labels = np.asarray(labels)
-    s = 1 - 2 * labels
-    y = np.asarray(offset, dtype=float) + s * np.asarray(response, dtype=float)
-    return float((y[labels == 0].mean() - y[labels == 1].mean()) / 2), float(y.mean())
+    branch_i = labels == 0
+    branch_x = labels == 1
+    if labels.ndim != 1 or not (branch_i | branch_x).all():
+        raise ValueError("use a one-dimensional schedule of binary I/X labels (0 or 1)")
+    if not branch_i.any() or not branch_x.any():
+        raise ValueError("both branches need at least one shot")
+    b = np.broadcast_to(np.asarray(offset, dtype=float), labels.shape)
+    r = np.broadcast_to(np.asarray(response, dtype=float), labels.shape)
+    y = b + np.where(branch_i, r, -r)
+    return float((y[branch_i].mean() - y[branch_x].mean()) / 2), float(y.mean())
 
 
 def coin_allocation_penalty(n_shots):

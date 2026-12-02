@@ -49,11 +49,11 @@ In review, U.W. made explicit that the Thue–Morse cancellation applies to a co
 | Drift, polynomial of degree ≤ K − 1 in shot index | Tagged difference D = (ȳ_I − ȳ_X)/2 | Pooled mean ȳ |
 |---|---|---|
 | Common offset b_n | Cancelled | Survives as its block mean |
-| Antisymmetric response r_n (detuning) | Survives as its plain block mean | Cancelled |
+| Antisymmetric response r_n to detuning | Survives as its plain block mean | Cancelled |
 
-The same schedule therefore protects each arm against the drift that the other arm measures. For linear drift, the tagged estimate reports the detuning at the block centre, because all shots carry equal weight. The pooled null rejects a drifting detuning through quadratic order in an 8-shot block, and it remains exposed to a drifting readout offset. A pooled-arm excess is therefore first a question for the readout offset.
+For an eight-shot block, a common offset through quadratic order cancels in D. The remaining estimate is the mean signed response. When this response varies linearly across the block, its mean equals its value at the block centre. Converting that value to detuning requires a calibrated fringe. In the pooled arm, a signed response through quadratic order cancels, leaving the mean readout offset.
 
-The response to a detuning is a fringe, not a polynomial. For V sin(φ₀ + κn) in an 8-shot block, the pooled leak scales as κ³ at a generic operating point. It scales as κ⁴ at the null φ₀ = π/2, where the cubic Taylor term of the fringe vanishes. `arm_estimates` in `frame_schedule.py` computes both arms, and three tests cover the table, the block-centre statement and the nonlinear leak. As in caveat 2, these statements hold in shot index, so unequal cycle times break them.
+For a fringe r_n = V sin(φ₀ + κn), let n = 0 label the first shot. The pooled contribution from the fringe scales as κ³ for small κ at a generic starting phase. When the **first shot** has φ₀ = π/2, the cubic Taylor coefficient vanishes and the leading term is quartic. When the phase reaches π/2 **at the block centre**, the ideal fringe contribution vanishes exactly for any linear phase ramp. The response is then equal on shots n and 7 − n, and those shots have opposite frame signs. A common offset still contributes in full. These results assume equally spaced sampling times. `arm_estimates` in `frame_schedule.py` computes both observables.
 
 A comparable route in torsion-balance metrology alternates A and B and removes polynomial drift afterwards, with a stated statistical cost for small data sets. [Swanson and Schlamminger, Meas. Sci. Technol. 21, 115104 (2010)](https://doi.org/10.1088/0957-0233/21/11/115104) Thue–Morse achieves the same cancellation by ordering, with plain differences of means. Whether one or the other is preferable for ion data is not settled here. No search was made for earlier uses of Thue–Morse ordering in quantum sensing experiments.
 

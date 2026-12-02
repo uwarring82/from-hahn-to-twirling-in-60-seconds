@@ -119,7 +119,7 @@ def test_each_arm_rejects_the_drift_the_other_measures():
     assert abs(fs.arm_estimates(labels, 0 * t, t**3)[1]) > 1
 
 
-def test_linear_detuning_drift_is_reported_at_the_block_centre():
+def test_linear_response_is_reported_at_the_block_centre():
     labels, _ = fs.schedule(3, 8, 2, seed=1)
     t = np.arange(labels.size, dtype=float)
     response = 0.1 + 0.02 * t
@@ -129,7 +129,7 @@ def test_linear_detuning_drift_is_reported_at_the_block_centre():
 
 def test_nonlinear_fringe_drift_leak_into_the_pooled_null():
     """Smooth response V sin(phi0 + rate t): the 8-shot pooled residual scales as rate^3,
-    or as rate^4 at the null phi0 = pi/2, where the cubic Taylor term of the fringe vanishes."""
+    or as rate^4 when the first shot has phi0 = pi/2, where the cubic Taylor term of the fringe vanishes."""
     labels, _ = fs.schedule(1, 8, 2, relabel=False)
     t = np.arange(8.0)
     rates = np.array([1e-3, 2e-3, 4e-3])
@@ -137,3 +137,22 @@ def test_nonlinear_fringe_drift_leak_into_the_pooled_null():
         leak = [abs(fs.arm_estimates(labels, 0 * t, 0.94 * np.sin(phi0 + r * t))[1]) for r in rates]
         slope = np.polyfit(np.log(rates), np.log(leak), 1)[0]
         assert abs(slope - order) < 0.05, (phi0, slope)
+
+    # With the phase at pi/2 midway through the block, mirrored shots cancel exactly.
+    for rate in [0.01, 0.1, 0.6]:
+        response = 0.94 * np.sin(np.pi / 2 + rate * (t - t.mean()))
+        assert abs(fs.arm_estimates(labels, 0, response)[1]) < 1e-14
+
+
+def test_binary_label_storage_preserves_the_sign():
+    labels, _ = fs.schedule(1, 8, relabel=False)
+    for dtype in [bool, np.uint8, np.uint64, int]:
+        assert fs.arm_estimates(labels.astype(dtype), 0.25, 0.5) == (0.5, 0.25)
+
+
+def test_arm_estimates_require_two_branches_and_one_record_per_shot():
+    for labels in [[], [0, 0], [1, 1], [0, 1, 2], [[0], [1]]]:
+        with np.testing.assert_raises(ValueError):
+            fs.arm_estimates(labels, 0, 1)
+    with np.testing.assert_raises(ValueError):
+        fs.arm_estimates([0, 1], np.zeros((2, 1)), 1)
