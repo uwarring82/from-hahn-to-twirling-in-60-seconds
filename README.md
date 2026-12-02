@@ -8,7 +8,11 @@
 
 [What can a quantum twirl buy a sensor?](twirling-in-sensing.md) follows the evidence from NV magnetometry, ion motion and optical clocks to two tests with ²⁵Mg⁺.
 
-**What exactly are we averaging?** Start a spin along +X and let a static detuning give it a phase φ in time T. A Hahn echo reverses the sign of the detuning halfway through each shot. The spin accumulates +φ/2 and −φ/2 and refocuses. A channel twirl over {I, X} chooses one frame for the entire free interval and undoes the frame change before readout. The branches acquire +φ and −φ. Their mean transverse coherence is cos φ. At φ = π/2 both branches show full Ramsey fringes; the pooled fringe vanishes. Keep the frame bit and measure Y to see the opposite phases. At φ = π the pooled fringe returns with reversed sign.
+**A spin echo cancels phase within one shot.** Imagine a steady field that makes a spin turn a little faster than expected. A halfway pulse flips the spin. The phase it gains before the pulse is unwound afterward, so the spin refocuses. If the field itself reverses at the halfway point, the two phase contributions add. This lets an echo sense an alternating field against a steady background.
+
+**Our quantum twirl combines two versions of the whole shot.** In one version we leave the spin alone (I). In the other we flip it before the sensing interval and flip it back afterward (X). The same field then produces opposite phases, +φ and −φ. Giving the two branches equal weight produces the twirl. For a spin starting along +X, the ideal average points along X with component cos φ. At φ = π/2 it vanishes even though each spin points along +Y or −Y. At φ = π both branches point along −X.
+
+**A sensor can use both.** Put an echo inside each branch and time its halfway pulse to the field reversal. Then keep the branch label with each Y measurement. The alternating field gives opposite signals in I and X, so subtracting the two branch means reveals the signal and cancels an additive readout offset shared by both. The same records can also be averaged with equal weights to obtain the pooled twirl.
 
 ![Predicted transverse contrast and Y quadrature for the echo, individual branches and pooled record](echo_twirl.svg)
 
