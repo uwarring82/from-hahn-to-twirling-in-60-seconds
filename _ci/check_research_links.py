@@ -21,22 +21,29 @@ class Links(HTMLParser):
 
 def check(url):
     try:
-        # DOI registries provide a stable check even when a publisher requires
-        # a subscription or blocks automated landing-page requests.
-        if urlsplit(url).hostname == 'doi.org':
-            doi = urlsplit(url).path[1:]
-            with urlopen('https://api.crossref.org/works/' + doi, timeout=15) as response:
-                record = json.load(response)['message']
-            if record['DOI'].lower() != doi.lower() or not record.get('title'):
-                return 'broken', url
-            return 'DOI registered', url
         req = Request(url, headers={'User-Agent': 'Hahn-Twirl project reference check/1.0'})
         with urlopen(req, timeout=15) as response:
             if not response.read(64):
                 return 'broken', url
         return 'reachable', url
     except HTTPError as exc:
-        return ('broken' if exc.code in (404, 410) else f'unverified (HTTP {exc.code})'), url
+        if exc.code in (404, 410):
+            return 'broken', url
+        # A registered DOI and a readable publisher page are different checks.
+        if urlsplit(url).hostname == 'doi.org':
+            doi = urlsplit(url).path[1:]
+            try:
+                with urlopen('https://api.crossref.org/works/' + doi, timeout=15) as response:
+                    record = json.load(response)['message']
+                if record['DOI'].lower() == doi.lower() and record.get('title'):
+                    return f'DOI registered; landing page unverified (HTTP {exc.code})', url
+                return 'broken', url
+            except HTTPError as registry_error:
+                if registry_error.code in (404, 410):
+                    return 'broken', url
+            except (TimeoutError, URLError, OSError):
+                pass
+        return f'unverified (HTTP {exc.code})', url
     except (TimeoutError, URLError, OSError) as exc:
         return f'unverified ({exc})', url
 

@@ -179,6 +179,10 @@ function render() {
       hi > lo ? percent(lo) + " to " + percent(hi) : percent(lo),
     ]);
   }
+  const hfs = current.profile.excited_hfs_MHz;
+  byId("constants").textContent = hfs?.value
+    ? "Excited-state constants from the profile · " + hfs.source
+    : "Using the historical excited-state constants. In the example, the Hao values raise short-pulse BDx transfer into F = 2 by about 11–12%. See Methods & units for the source comparison.";
   const sensed = current.beams[beam][mix];
   byId("sensitivity").textContent = ["b", "r"].filter(k => sensed[k].sensitivity).map(k => {
     const d = sensed[k].sensitivity;
