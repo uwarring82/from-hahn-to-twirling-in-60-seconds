@@ -46,6 +46,25 @@ OpenAI Codex implemented the CI and run-reuse handoff, exercised the sign and ca
 - **Edits to pull request #6.** Reviewed the implementation by OpenAI Codex, ran it in a fresh environment, fixed the detuning labels of scans at other T, added a check for them, and added the finite-pulse numbers for the 40 µs example.
 - **An error.** In 0.2.0 Claude changed the Evert et al. figure reference from Fig. 7 to Fig. 4 on the basis of an excerpt from an unversioned copy. The author restored Fig. 7 after checking the versioned full text.
 
+### Echo–twirl relation (1 December 2026)
+
+At Ulrich Warring's request, Claude (Anthropic, model Claude Opus 5.5, identifier `claude-opus-5-5`) derived the relation between the echo and the twirl. It wrote [echo-twirl-relation.md](echo-twirl-relation.md), `echo_twirl_relation.py` and `test_echo_twirl_relation.py`, the perspective paragraph, the README links and the bibliography entries.
+
+- **Literature.** Claude searched the literature on random versus deterministic decoupling, mixing unitaries, randomised product formulas and motional narrowing. It read parts of the full texts of Viola and Knill (2005), Childs, Ostrander and Su (2019) and Zanardi (1999). Other sources were checked against abstracts and bibliographic records only. The note's search record lists what was and was not read. The subsequent PR review verified Anderson’s DOI and the journal record for Figueroa-Romero et al.
+- **A correction.** In conversation, before the note was written, Claude stated that the twirl's residual after the second-order term scales as T⁴. That holds only when the invariant part commutes with the projected-out part. In general the residual is T³, from the nested commutator C₃ now given in the note. The fitted exponents in the note and tests reflect the corrected statement.
+- **Not done.** The finite-pulse model was not extended to the transverse field. The predictions for the order-randomised arm are for ideal pulses.
+
+### Lab notes and frame schedules (2 December 2026)
+
+Ulrich Warring proposed three things: the comparison between processing and sensing; the framing of decoupling and twirling as pulses inside and around an algorithm; and balanced, then Thue–Morse, frame schedules in place of a fair coin. Claude (Claude Opus 5.5) did the following:
+- refined the framing, adding the wrap-combination table, fidelity preservation under twirling and the undo-pulse asymmetry;
+- computed the coin penalties and the pooled-null variance;
+- checked the Thue–Morse properties;
+- wrote `frame_schedule.py`, `test_frame_schedule.py` and the three [lab notes](lab-notes/README.md);
+- linked the notes into the README, `TEAM.md`, the sensing note and the derivation note.
+
+Before citing them, Claude checked the new sources against arXiv listings or publisher records: Allouche and Shallit; Khodjasteh and Lidar; Swanson and Schlamminger; Zhou et al.; Demkowicz-Dobrzański et al.; Degen et al.; Figueroa-Romero et al.; Ware et al. Their full texts were not read. The browser sampler was not changed and does not model shot order.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:

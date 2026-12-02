@@ -4,6 +4,11 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added [lab notes](lab-notes/README.md): dated records of the discussion behind the echo–twirl relation, of a comparison between processing and sensing, and of the choice of frame schedule.
+- Added `frame_schedule.py` and `test_frame_schedule.py` (eleven checks). The generator writes Thue–Morse (Prouhet) frame schedules for two or more twirl types, with a random relabelling per block. The checks cover drift cancellation, balance, the timing leak from unequal cycle lengths, and the variance penalties of a fair coin.
+- `TEAM.md` and the sensing note now recommend Thue–Morse blocks of 8 shots with equal cycle times. They state that a fair coin multiplies the variance of the raw pooled null by about 8.6 for pooled Y at φ = π/2 and V = 0.94 unless the pooling uses equal branch weights.
+- Added a [derivation note](echo-twirl-relation.md) relating the Hahn echo and the channel twirl. Both are expansions of one group average: a Magnus series for the echo and a cumulant series for the twirl. They agree at first order. At second order the echo adds an order-dependent commutator and the twirl a dissipator. The note includes a literature map with a novelty assessment and a search record. `echo_twirl_relation.py` and `test_echo_twirl_relation.py` (ten checks, NumPy only) reproduce every number in it. The perspective gains one paragraph on the order-randomised control arm. The model, its default outputs and `echo_twirl.csv` are unchanged.
+
 - Added scientific CI, built-site replay checks, a [versioned run schema and CSV guide](run-format.md), and an offline refit from exported counts. Shared histogram inputs record their detection window and reuse terms.
 
 - Added seeded synthetic pilot acquisitions, measured fluorescence calibration, paired block drift and a repeated statistical decision with a zero-bias reference.

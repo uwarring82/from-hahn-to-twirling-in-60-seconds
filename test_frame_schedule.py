@@ -1,0 +1,102 @@
+"""Checks for frame_schedule.py and lab-notes/2026-12-02-frame-schedules.md.
+
+SPDX-License-Identifier: MIT
+"""
+import numpy as np
+
+import frame_schedule as fs
+
+
+def test_binary_thue_morse_blocks():
+    labels, _ = fs.schedule(1, 8, 2, relabel=False)
+    assert "".join(fs.LETTERS[c] for c in labels) == "ABBABAAB"
+    for K in range(2, 7):
+        labels, _ = fs.schedule(1, 2**K, 2, relabel=False)
+        assert fs.cancellation_degree(labels, 2) == K - 1
+
+
+def test_every_aligned_pair_is_balanced():
+    labels, _ = fs.schedule(6, 8, 2, seed=11)
+    assert all(labels[i] != labels[i + 1] for i in range(0, labels.size, 2))
+
+
+def test_prouhet_blocks_for_four_types():
+    for m in (1, 2, 3):
+        labels, _ = fs.schedule(1, 4**m, 4, relabel=False)
+        counts = np.bincount(labels, minlength=4)
+        assert np.all(counts == 4 ** (m - 1))
+        assert fs.cancellation_degree(labels, 4) == m - 1
+
+
+def test_random_relabelling_keeps_block_and_sequence_properties():
+    for k, block, degree in [(2, 8, 2), (2, 16, 3), (4, 16, 1), (4, 64, 2)]:
+        labels, offsets = fs.schedule(5, block, k, seed=2026)
+        assert offsets.size == 5
+        for b in range(5):
+            assert fs.cancellation_degree(labels[b * block:(b + 1) * block], k) >= degree
+        # Global shot index = block start + local index, so the whole sequence also cancels.
+        assert fs.cancellation_degree(labels, k) >= degree
+
+
+def test_unequal_cycle_times_leak_linear_drift():
+    labels, _ = fs.schedule(1, 16, 2, relabel=False)
+    assert fs.linear_drift_leak(labels, [1.0, 1.0]) == 0
+    assert abs(fs.linear_drift_leak(labels, [1.0, 1.02]) - 0.01) < 1e-12
+    times = fs.start_times(labels, [1.0, 1.02])
+    assert fs.cancellation_degree(labels, 2, times=times) == 0
+
+
+def test_coin_allocation_penalty_values():
+    expected = {4: (1.1905, 0.125), 10: (1.1462, 0.001953), 20: (1.0599, 1.9e-6), 100: (1.0103, 0.0)}
+    for n, (penalty, p_empty) in expected.items():
+        got_penalty, got_empty = fs.coin_allocation_penalty(n)
+        assert abs(got_penalty - penalty) < 1e-4
+        assert abs(got_empty - p_empty) < 1e-6
+
+
+def test_pooled_null_variance_balanced_versus_coin():
+    v, phi, n, reps = 0.94, np.pi / 2, 100, 20000
+    balanced = fs.pooled_null_variance_per_shot(v, phi, "balanced")
+    assert abs(balanced - 0.1164) < 1e-12
+    assert abs(1 / balanced - 8.59) < 0.01
+    rng = np.random.default_rng(5)
+    mean_y = np.array([v * np.sin(phi), -v * np.sin(phi)])
+
+    def pooled_var(branches):
+        p_up = 0.5 * (1 + mean_y[branches])
+        y = np.where(rng.random(branches.shape) < p_up, 1, -1)
+        return n * y.mean(axis=1).var()
+
+    coin = rng.integers(0, 2, (reps, n))
+    tm = np.tile(fs.schedule(n // 4, 4, 2, relabel=False)[0], (reps, 1))
+    assert abs(pooled_var(coin) - 1.0) < 0.04
+    assert abs(pooled_var(tm) - balanced) < 0.01
+
+
+def test_concatenated_echo_signs_are_thue_morse():
+    for levels in range(1, 7):
+        labels, _ = fs.schedule(1, 2**levels, 2, relabel=False)
+        np.testing.assert_array_equal(fs.concatenated_echo_signs(levels), 1 - 2 * labels)
+
+
+def test_thue_morse_spectrum():
+    labels, _ = fs.schedule(1, 64, 2, relabel=False)
+    assert abs(fs.low_frequency_exponent(labels) - 12) < 0.05
+    where, height = fs.spectral_peak(labels)
+    assert abs(where - 0.662) < 0.005 and abs(height - 12.4) < 0.1
+
+
+def test_command_line(tmp_path):
+    out = tmp_path / "schedule.csv"
+    fs.main(["--types", "4", "--block", "16", "--blocks", "2", "--seed", "3", "--csv", str(out)])
+    rows = out.read_text().strip().splitlines()
+    assert rows[0] == "shot,block,offset,label" and len(rows) == 33
+
+
+def test_invalid_base_and_pilot_sized_allocation():
+    with np.testing.assert_raises(ValueError):
+        fs.schedule(1, 8, k=1)
+    with np.testing.assert_raises(ValueError):
+        fs.prouhet_label(-1)
+    penalty, empty = fs.coin_allocation_penalty(125_000)
+    assert 1 < penalty < 1.00001 and empty == 0
