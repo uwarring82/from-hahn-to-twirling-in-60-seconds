@@ -42,6 +42,19 @@ Claude checked the properties numerically; all are now tests.
 2. **Index, not time.** The cancellation holds in shot index. The sensing note's X branch adds 20 µs before padding. With a 2% longer cycle in one branch, a common additive readout offset linear in start time leaks 1% of its change per nominal cycle into the difference of branch means, and the cancellation falls back to degree 0. Pad both branches to equal cycle times and check when the offset is sampled. A detuning drift enters the arms with opposite signs and survives in the tagged estimate.
 3. **Complete blocks only.** Analyse in whole blocks of 2^K (or k^m) shots.
 
+### Which drift each arm rejects (added after review, 2 December 2026)
+
+In review, U.W. made explicit that the Thue–Morse cancellation applies to a common additive readout offset. A drifting detuning enters the two branches with opposite signs and survives in the tagged estimate. Claude then noted the mirror image for the pooled arm. Write each shot as y_n = b_n + s_n r_n, where b_n is a common offset, r_n the branch-antisymmetric response and s_n = ±1 the frame sign. Over a complete block of 2^K shots:
+
+| Drift, polynomial of degree ≤ K − 1 in shot index | Tagged difference D = (ȳ_I − ȳ_X)/2 | Pooled mean ȳ |
+|---|---|---|
+| Common offset b_n | Cancelled | Survives as its block mean |
+| Antisymmetric response r_n to detuning | Survives as its plain block mean | Cancelled |
+
+For an eight-shot block, a common offset through quadratic order cancels in D. The remaining estimate is the mean signed response. When this response varies linearly across the block, its mean equals its value at the block centre. Converting that value to detuning requires a calibrated fringe. In the pooled arm, a signed response through quadratic order cancels, leaving the mean readout offset.
+
+For a fringe r_n = V sin(φ₀ + κn), let n = 0 label the first shot. The pooled contribution from the fringe scales as κ³ for small κ at a generic starting phase. When the **first shot** has φ₀ = π/2, the cubic Taylor coefficient vanishes and the leading term is quartic. When the phase reaches π/2 **at the block centre**, the ideal fringe contribution vanishes exactly for any linear phase ramp. The response is then equal on shots n and 7 − n, and those shots have opposite frame signs. A common offset still contributes in full. These results assume equally spaced sampling times. `arm_estimates` in `frame_schedule.py` computes both observables.
+
 A comparable route in torsion-balance metrology alternates A and B and removes polynomial drift afterwards, with a stated statistical cost for small data sets. [Swanson and Schlamminger, Meas. Sci. Technol. 21, 115104 (2010)](https://doi.org/10.1088/0957-0233/21/11/115104) Thue–Morse achieves the same cancellation by ordering, with plain differences of means. Whether one or the other is preferable for ion data is not settled here. No search was made for earlier uses of Thue–Morse ordering in quantum sensing experiments.
 
 ## Decision
@@ -70,4 +83,5 @@ The generator writes `shot,block,offset,label` rows for the control computer. Th
 
 - **Synthetic sampler.** The browser sampler (`simulator/sampling.js`) uses fixed balanced allocations per wait and models drift as block offsets. It does not simulate shot order, so the drift cancellation of Thue–Morse is not yet visible there.
 - **Block length.** Choose it from measured drift and from any process with a period of a few shots, such as RF heating history or mains-locked cycles.
+- **Offset monitor for the pooled arm.** The pooled null is the arm exposed to readout-offset drift. Decide whether interleaved dark and bright reference shots, scheduled in the same blocks, should track it.
 - **Analysis route.** Decide whether the Thue–Morse ordering or an ABAB acquisition with polynomial drift removal is the better fit for the one-shift bias measurement.

@@ -65,6 +65,10 @@ Ulrich Warring proposed three things: the comparison between processing and sens
 
 Before citing them, Claude checked the new sources against arXiv listings or publisher records: Allouche and Shallit; Khodjasteh and Lidar; Swanson and Schlamminger; Zhou et al.; Demkowicz-Dobrzański et al.; Degen et al.; Figueroa-Romero et al.; Ware et al. Their full texts were not read. The browser sampler was not changed and does not model shot order.
 
+After review of pull request #15, Ulrich Warring delimited the schedule's drift rejection to a common additive offset. Claude then derived and tested the mirror case for the pooled arm (`arm_estimates`, three checks, lab-note section).
+
+During integration of pull request #16, OpenAI Codex corrected the estimator for unsigned frame labels and checked how the pooled residual depends on the position of the fringe extremum within an eight-shot block.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:
