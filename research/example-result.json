@@ -123,6 +123,12 @@
         "source": "Illustrative design input. Synthetic counts for readout.",
         "uncertainty": "Uncalibrated"
       }
+    },
+    "d2_pi_interval_MHz": {
+      "status": "missing",
+      "value": null,
+      "source": "",
+      "uncertainty": ""
     }
   },
   "calibration": {
@@ -135,7 +141,8 @@
     "red_polarisation": "assumed",
     "red_detuning_MHz": "assumed",
     "red_reference_probability": "assumed",
-    "red_cycle_ms": "assumed"
+    "red_cycle_ms": "assumed",
+    "d2_pi_interval_MHz": "missing"
   },
   "beams": {
     "bdx": {
@@ -748,20 +755,20 @@
       {
         "fluence_scale": 1000.0,
         "reference_fluence": 200.0,
-        "mean_photons": 97.41883500923518,
+        "mean_photons": 97.4188350092352,
         "p_any": 1.0,
         "leave_initial": 0.044949952422370126,
         "to_other_F": 0.035098977080759194,
         "readouts": {
           "direct": {
-            "bright_on": 0.9556030024608553,
+            "bright_on": 0.9556030024608557,
             "bright_off": 0.99,
             "shots_per_arm": 1106,
             "seconds_per_arm": null,
             "total_seconds": null
           },
           "shelved_ideal_swap": {
-            "bright_on": 0.05325808871026062,
+            "bright_on": 0.05325808871026063,
             "bright_off": 0.01,
             "shots_per_arm": 806,
             "seconds_per_arm": null,
@@ -796,11 +803,11 @@
         "reference_fluence": 100.0,
         "mean_photons": 2.243108135155301,
         "p_any": 1.0,
-        "leave_initial": 0.9999905858461171,
-        "to_other_F": 0.9999902728864081,
+        "leave_initial": 0.9999905858461176,
+        "to_other_F": 0.9999902728864085,
         "readouts": {
           "direct": {
-            "bright_on": 0.9899904674286799,
+            "bright_on": 0.9899904674286804,
             "bright_off": 0.01,
             "shots_per_arm": 1,
             "seconds_per_arm": null,
@@ -814,6 +821,12 @@
   "sensitivity_steps": {
     "field_mT": 0.001,
     "detuning_MHz": 0.01
+  },
+  "d2_interval_check": {
+    "field_mT": 0.58,
+    "predicted_MHz": 53.27336601262492,
+    "field_free_MHz": 59.55999999999999,
+    "measured_minus_predicted_MHz": null
   },
   "five_se_forecast_prepared_r": {
     "shots_per_beam": 827,

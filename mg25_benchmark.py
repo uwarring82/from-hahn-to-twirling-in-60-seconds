@@ -10,7 +10,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 from scipy.optimize import brentq
 
-from mg25_scattering import B_STATE, R_STATE, component_weights, propagate, transition_rates
+from mg25_scattering import B_STATE, R_STATE, component_weights, d2_pi_interval, propagate, transition_rates
 
 MODEL = 'mg25-population-dynamics/v2'
 FIELDS = ['field_mT', 'bright_counts'] + [
@@ -35,7 +35,8 @@ def empty_record():
 
 def template(experiment, sequence=None):
     profile = {'format': 'mg25-calibration/v1', 'experiment': experiment,
-               'inputs': {key: empty_record() for key in FIELDS}}
+               'inputs': {key: empty_record() for key in FIELDS},
+               'd2_pi_interval_MHz': empty_record()}
     if sequence:
         profile['sequence'] = {'kind': sequence, 'inputs': {
             key: empty_record() for key in SEQUENCE_FIELDS[sequence]}}
@@ -69,7 +70,7 @@ def audit(profile):
         if not isinstance(entries, dict) or set(entries) - set(fields):
             raise ValueError('unknown sequence calibration field')
         records.update({'sequence.' + key: entries.get(key, empty_record()) for key in fields})
-    for key in ('excited_hfs_MHz', 'shelved_bright_counts', 'calibration_cycles_ms'):
+    for key in ('excited_hfs_MHz', 'd2_pi_interval_MHz', 'shelved_bright_counts', 'calibration_cycles_ms'):
         if key in profile:
             records[key] = profile[key]
     for key, entry in records.items():
@@ -299,6 +300,11 @@ def run(profile, match_emission=None, solver='rate', match_event=None, scan_scal
                   matched_event_probability=match_event, reference_fluences={}, effective_polarisation={},
                   calibration_scan={}, warnings=[], sensitivity_steps={'field_mT': .001, 'detuning_MHz': .01})
     field = v['field_mT']
+    predicted = d2_pi_interval(field, hyperfine)
+    interval = profile.get('d2_pi_interval_MHz', {})
+    output['d2_interval_check'] = dict(field_mT=field, predicted_MHz=predicted,
+        field_free_MHz=d2_pi_interval(0., hyperfine),
+        measured_minus_predicted_MHz=interval['value'] - predicted if interval.get('status') == 'measured' else None)
     for beam in BEAMS:
         delta = v[beam+'_detuning_MHz']
         labels, channels = component_weights(beam, field, delta, hyperfine)

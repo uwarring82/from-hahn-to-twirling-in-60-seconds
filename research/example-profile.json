@@ -119,5 +119,11 @@
       "source": "Illustrative design input. Synthetic counts for readout.",
       "uncertainty": "Uncalibrated"
     }
+  },
+  "d2_pi_interval_MHz": {
+    "status": "missing",
+    "value": null,
+    "source": "",
+    "uncertainty": ""
   }
 }
