@@ -71,7 +71,7 @@
         <p>
           Prepare <b>b = |3,+3⟩</b> or <b>r = |2,+2⟩</b>. Compare emission, loss
           of the prepared state, and transfer into the other F manifold during
-          the weak probe. Each probability is per exposure.
+          the weak probe. Photon counts and event probabilities are per exposure.
         </p>
         <div class="controls">
           <label
@@ -100,12 +100,13 @@
         <div class="scroll">
           <table id="predictions">
             <caption>
-              Weak-probe predictions
+              Population predictions
             </caption>
             <thead>
               <tr>
                 <th>Prepared state</th>
-                <th>Any emission</th>
+                <th>Mean photons</th>
+              <th>At least one photon</th>
                 <th>Leave state</th>
                 <th>Change F</th>
                 <th>Predicted bright probability</th>
@@ -114,7 +115,13 @@
             <tbody></tbody>
           </table>
         </div>
+        <p id="sensitivity"></p>
         <p id="budget"></p>
+        <h3>Polarisation calibration by depumping</h3>
+        <p>Prepare b for BDx or r for red. Each row compares one pulse length with probe-off shots using the profile polarisation and rate equations. Time the entire cycle again when changing pulse length.</p>
+        <div class="scroll"><table id="scan">
+          <thead><tr><th>Fluence × profile</th><th>Mean photons</th><th>Change F</th><th>Readout</th><th>Shots per arm for 5 SE</th><th>On / off time</th></tr></thead>
+          <tbody></tbody></table></div>
         <div class="resources">
           <a href="example-profile.json" download>Example profile</a
           ><a href="example-counts.csv" download>Synthetic counts CSV</a

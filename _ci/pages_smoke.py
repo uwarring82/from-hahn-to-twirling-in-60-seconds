@@ -14,6 +14,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from playwright.sync_api import expect, sync_playwright
 
 from validate_runs import validate
+from check_research_links import check_research_links
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -76,9 +77,11 @@ def check_workbench(page, base):
         expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
     expect(page.locator("#status")).to_contain_text("Illustrative Mg-25 session")
     expect(page.locator("#calibrations tbody tr")).to_have_count(10)
+    expect(page.locator("#scan tbody tr")).to_have_count(4)
+    expect(page.locator("#sensitivity")).to_contain_text("/MHz")
     page.select_option("#beam", "red")
     page.select_option("#mix", "pure")
-    expect(page.locator("#predictions tbody tr").first.locator("td").nth(1)).to_have_text("0%")
+    expect(page.locator("#predictions tbody tr").first.locator("td").nth(2)).to_have_text("0%")
     modified = json.loads((REPO / "research/example-result.json").read_text())
     modified["profile"]["experiment"] = "Independent example"
     page.locator("#file").set_input_files({"name": "local.json", "mimeType": "application/json",
@@ -136,6 +139,7 @@ def main():
     parser.add_argument("site", type=Path, help="Jekyll output directory")
     parser.add_argument("--chromium", help="use a locally installed Chromium executable")
     args = parser.parse_args()
+    check_research_links(args.site)
     with TemporaryDirectory() as root:
         # The server root has no lab assets. An accidental absolute URL must fail here.
         (Path(root) / PROJECT).symlink_to(args.site.resolve(strict=True), target_is_directory=True)

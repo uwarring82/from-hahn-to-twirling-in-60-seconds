@@ -28,6 +28,7 @@ J_D1 = Fraction(1, 2)
 J_D2 = Fraction(3, 2)
 
 # Constants used for the off-resonant estimate (MHz).
+D1_LINEWIDTH_MHZ = 41.3  # Natural FWHM; Hemmerling (2011), Fig. 8.2, repump linewidth.
 GAMMA_MHZ = 41.8      # D2 natural linewidth / 2 pi, as quoted by Clos et al., PRL 112, 113003 (2014)
 GROUND_HFS_MHZ = 1788.763  # |Delta W| / h, Brewer et al., Phys. Rev. A 100, 013409 (2019)
 

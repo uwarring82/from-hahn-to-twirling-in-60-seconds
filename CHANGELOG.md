@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added twelve-state optical pumping, first-event probability matching, local field and detuning sensitivities, depumping calibration budgets and sequence-specific session audits to the [magnesium workbench](research/index.html).
+
 - Added the [research workbench](research/index.html), finite-field weak-probe population model, independent fluorescence-template fit and [per-experiment calibration workflow](mg25-calibration.md).
 
 - Added `mg25_levels.py` and `test_mg25_levels.py` (eight checks, pure Python). They give exact ²⁵Mg⁺ line strengths and decay branching and a first-order transfer estimate for the scattering benchmark. A [lab note](lab-notes/2026-12-02-mg25-red-transition.md) proposes σ⁺ D1 on F = 2 → F′ = 3 with r = |2,+2⟩ and direct F = 3 readout.
