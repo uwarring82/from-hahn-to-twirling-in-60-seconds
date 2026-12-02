@@ -57,21 +57,21 @@ def test_finite_field_cycling_and_probability_conservation(profile):
         for case in result['beams'][beam].values():
             for row in case.values():
                 assert 0 <= row['to_other_F'] <= row['leave_initial'] + 1e-14
-                assert row['leave_initial'] <= row['emission'] + 1e-14
+                assert row['leave_initial'] <= row['mean_photons'] + 1e-14
                 assert sum(row['final_population'].values()) == pytest.approx(1.)
     b = result['beams']['bdx']
     assert b['pure']['b']['leave_initial'] == pytest.approx(0, abs=1e-14)
     assert b['pi_1pct']['b']['leave_initial'] > b['pi_1pct']['b']['to_other_F'] > 0
-    assert result['beams']['red']['profile']['b']['emission'] > 0
-    assert b['pure']['b']['emission'] == pytest.approx(.1)
+    assert result['beams']['red']['profile']['b']['mean_photons'] > 0
+    assert b['pure']['b']['mean_photons'] == pytest.approx(.1)
 
 
 def test_equal_exposure_and_fixed_pulse_controls(profile):
     profile['inputs']['red_reference_probability'] = benchmark.template('t')['inputs']['red_reference_probability']
     matched = benchmark.run(profile, .05)
     for beam, cases in matched['beams'].items():
-        assert sum(row['emission'] for row in cases['profile'].values())/2 == pytest.approx(.05)
-        assert cases['pure']['b']['emission'] != cases['profile']['b']['emission']
+        assert sum(row['mean_photons'] for row in cases['profile'].values())/2 == pytest.approx(.05)
+        assert cases['pure']['b']['mean_photons'] != cases['profile']['b']['mean_photons']
 
 
 def test_readout_bounds_and_sparse_experiments(profile):
@@ -137,3 +137,95 @@ def test_cli_and_published_result(tmp_path):
         else:
             assert a == b
     compare(actual, published)
+
+
+def test_rate_photon_statistics_and_semigroup():
+    # State 0 emits a photon at rate 2 and always decays to the dark state 1.
+    rates = np.array([[0., 0.], [2., 0.]])
+    pop, mean, any_event = scattering.propagate(rates, .7)
+    np.testing.assert_allclose(pop[:, 0], [np.exp(-1.4), -np.expm1(-1.4)])
+    assert mean[0] == pytest.approx(any_event[0])
+    assert any_event[0] != pytest.approx(-np.expm1(-mean[0]))
+    half, half_mean, _ = scattering.propagate(rates, .35)
+    np.testing.assert_allclose(half @ half, pop)
+    np.testing.assert_allclose(half_mean + half_mean @ half, mean)
+    cycle = scattering.propagate(np.diag([2., 1.]), .05)
+    assert cycle[1][0] == pytest.approx(.1)
+    assert cycle[2][0] == pytest.approx(.095162582)
+    np.testing.assert_allclose(cycle[0], np.eye(2))
+
+
+def test_long_depumping_and_shot_forecasts(profile):
+    profile['calibration_cycles_ms'] = dict(status='measured', source='cycle scan',
+        uncertainty='0.1 ms', value={'bdx': [[1000, 8, 5]]})
+    out = benchmark.run(profile, scan_scales=(0, 1, 1000, 10000))
+    zero, short, long, longest = out['calibration_scan']['bdx']
+    assert zero['p_any'] == 0 and zero['readouts']['direct']['shots_per_arm'] is None
+    assert short['readouts']['direct']['shots_per_arm'] == pytest.approx(5.45e8, rel=.01)
+    assert short['readouts']['shelved_ideal_swap']['shots_per_arm'] == pytest.approx(1.37e7, rel=.01)
+    assert long['leave_initial'] == pytest.approx(.04495, rel=.002)
+    assert long['to_other_F'] == pytest.approx(.0351, rel=.002)
+    assert longest['to_other_F'] == pytest.approx(.29, rel=.03)
+    budget = long['readouts']['direct']
+    np.testing.assert_allclose(budget['seconds_per_arm'], np.array([.008, .005])*budget['shots_per_arm'])
+    assert longest['readouts']['direct']['total_seconds'] is None
+    profile['shelved_bright_counts'] = dict(status='measured', source='swap', uncertainty='counting', value={'3,3': [0, 10]})
+    row = benchmark.run(profile)['calibration_scan']['bdx'][1]['readouts']['shelved_profile_response']
+    assert row['shots_per_arm'] is None
+
+
+def test_event_matching_differs_from_mean(profile):
+    out = benchmark.run(profile, match_event=.05)
+    for cases in out['beams'].values():
+        pair = list(cases['profile'].values())
+        assert sum(r['p_any'] for r in pair)/2 == pytest.approx(.05)
+        assert sum(r['mean_photons'] for r in pair)/2 > .05
+    profile['inputs']['red_polarisation']['value'] = [1, 0, 0]
+    with pytest.raises(ValueError, match='unreachable'):
+        benchmark.run(profile, match_event=.5)
+
+
+def test_audit_sequence_and_rounded_fractions(profile):
+    seq = benchmark.template('tagged', 'tagged_ix')['sequence']
+    profile['sequence'] = seq
+    del seq['inputs']['sequence_timing']
+    flags = benchmark.audit(profile)
+    assert flags['sequence.sequence_timing'] == flags['sequence.branch_transfer_errors'] == 'missing'
+    seq['inputs']['probe_off_contrast'].update(value=[.8, .9], status='measured', source='fit', uncertainty='.02')
+    flags = benchmark.audit(profile)
+    assert flags['sequence.probe_off_contrast'] == 'measured'
+    pol = profile['inputs']['bdx_polarisation']
+    pol['value'] = [.987, .009, .0041]
+    result = benchmark.run(profile)
+    np.testing.assert_allclose(result['effective_polarisation']['bdx'], np.array(pol['value'])/1.0001)
+    assert result['profile']['inputs']['bdx_polarisation']['value'] == pol['value']
+    pol['source'] = ' '
+    with pytest.raises(ValueError, match='source'):
+        benchmark.audit(profile)
+
+
+def test_linear_warnings_jeffreys_and_sensitivities(profile):
+    profile['inputs']['bdx_reference_probability']['value'] = 1.
+    assert benchmark.run(profile, solver='linear')['warnings']
+    profile['inputs']['bright_counts']['value']['2,2'] = [0, 1000]
+    profile['inputs']['bdx_reference_probability']['value'] = .2
+    out = benchmark.run(profile)
+    assert out['beams']['bdx']['profile']['r']['readout_se'] > 6e-4
+    linear = benchmark.run(profile, solver='linear')
+    assert linear['five_se_forecast_prepared_r']['shots_per_beam'] > 0
+    base = out['beams']['bdx']['pi_1pct']['b']
+    for key, unit, step in [('field_mT', 'per_mT', .002), ('bdx_detuning_MHz', 'per_MHz', .02)]:
+        varied = copy.deepcopy(profile)
+        varied['inputs'][key]['value'] += step
+        increased = benchmark.run(varied)['beams']['bdx']['pi_1pct']['b']
+        for observable in ('leave_initial', 'to_other_F'):
+            slope = (increased[observable] - base[observable])/step
+            assert base['sensitivity'][unit][observable] == pytest.approx(slope, rel=.005)
+
+
+def test_hyperfine_override(profile):
+    reference = benchmark.run(profile)['beams']['bdx']['pi_1pct']['b']
+    profile['excited_hfs_MHz'] = dict(status='assumed', source='perturbation test', uncertainty='illustrative',
+                                      value={'A_D1': -102., 'A_D2': -18., 'B_D2': 24.})
+    changed = benchmark.run(profile)['beams']['bdx']['pi_1pct']['b']
+    assert changed['to_other_F'] > reference['to_other_F'] * 1.1

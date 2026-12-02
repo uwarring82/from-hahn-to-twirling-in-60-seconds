@@ -7,11 +7,11 @@ const measurements = {
   ],
   bdx_polarisation: [
     "BDx polarisation",
-    "Measure b survival and F = 3 population versus weak pulse duration and frequency.",
+    "Scan depumping versus pulse duration and frequency at low intensity. Interleave direct, shelved and probe-off shots.",
   ],
   red_polarisation: [
     "Red polarisation",
-    "Map both red decay products and vary preparation or resolved transition.",
+    "Scan red depumping versus duration and frequency. Resolve both decay products and add an independent preparation.",
   ],
   bdx_detuning_MHz: [
     "BDx optical detuning",
@@ -54,7 +54,7 @@ function row(body, cells) {
 
 function validate(data) {
   if (
-    data?.format !== "mg25-populations/v1" ||
+    !["mg25-populations/v1", "mg25-populations/v2"].includes(data?.format) ||
     typeof data?.profile?.experiment !== "string"
   )
     throw Error("Open a population result produced by mg25_benchmark.py.");
@@ -78,7 +78,8 @@ function validate(data) {
         const s = data.beams?.[beam]?.[mix]?.[state];
         if (
           !s ||
-          ![s.emission, s.leave_initial, s.to_other_F].every(finite) ||
+          ![s.leave_initial, s.to_other_F].every(finite) ||
+          (data.format.endsWith("/v2") ? ![s.mean_photons, s.p_any].every(finite) : !finite(s.emission)) ||
           !Array.isArray(s.missing_readout) ||
           !s.missing_readout.every((k) => typeof k === "string") ||
           !Array.isArray(s.bright_bounds) ||
@@ -86,6 +87,13 @@ function validate(data) {
           !s.bright_bounds.every(finite)
         )
           throw Error("Incomplete population predictions.");
+        if (data.format.endsWith("/v2")) {
+          for (const unit of ["per_mT", "per_MHz"]) {
+            const slopes = s.sensitivity?.[unit];
+            if (!slopes || ![slopes.leave_initial, slopes.to_other_F].every(finite))
+              throw Error("Invalid loss sensitivities.");
+          }
+        }
       }
     }
   }
@@ -106,6 +114,20 @@ function validate(data) {
     )
       throw Error("Invalid mixture fit.");
   }
+  if (data.format.endsWith("/v2")) {
+    for (const beam of ["bdx", "red"]) {
+      if (!Array.isArray(data.calibration_scan?.[beam])) throw Error("Missing calibration scan.");
+      for (const r of data.calibration_scan[beam]) {
+        if (![r.fluence_scale, r.mean_photons, r.to_other_F].every(finite) || !r.readouts?.direct)
+          throw Error("Invalid depumping scan.");
+        for (const f of Object.values(r.readouts)) {
+          if (!f || !(f.shots_per_arm === null || finite(f.shots_per_arm)) ||
+              !(f.seconds_per_arm === null || (Array.isArray(f.seconds_per_arm) && f.seconds_per_arm.every(finite))))
+            throw Error("Invalid calibration shot forecast.");
+        }
+      }
+    }
+  }
   return data;
 }
 
@@ -113,21 +135,24 @@ function percent(v) {
   return v === 0
     ? "0%"
     : (100 * v)
-        .toPrecision(4)
+        .toPrecision(2)
         .replace(/(\.\d*?[1-9])0+(?=e|$)|\.0+(?=e|$)/g, "$1") + "%";
 }
+
+const two = (x) => Number(x.toPrecision(2)).toString();
+const approxShots = (n) => Number(n.toPrecision(2)).toLocaleString("en-US");
 
 function render() {
   if (!current) return;
   const beam = byId("beam").value,
     mix = byId("mix").value;
   const fractions = {
-    profile: current.profile.inputs[beam + "_polarisation"].value,
+    profile: current.effective_polarisation?.[beam] || current.profile.inputs[beam + "_polarisation"].value,
     pure: [1, 0, 0],
     pi_1pct: [0.99, 0.01, 0],
     minus_1pct: [0.99, 0, 0.01],
   }[mix];
-  const exposure = finite(current.matched_mean_emission)
+  const exposure = finite(current.matched_event_probability) ? "First-event probability matched to " + percent(current.matched_event_probability) : finite(current.matched_mean_emission)
     ? "Mean emission matched to " +
       percent(current.matched_mean_emission) +
       " on the profile"
@@ -135,7 +160,7 @@ function render() {
   byId("status").textContent =
     current.profile.experiment +
     " · " +
-    exposure +
+    (current.solver || "legacy linear") + " · " + exposure +
     " · " +
     fractions
       .map((p, i) => percent(p) + " " + ["σ⁺", "π", "σ⁻"][i])
@@ -147,23 +172,45 @@ function render() {
     const [lo, hi] = s.bright_bounds;
     row(predictions, [
       state === "b" ? "b  |3,+3⟩" : "r  |2,+2⟩",
-      percent(s.emission),
+      two(s.mean_photons ?? s.emission),
+      percent(s.p_any ?? -Math.expm1(-s.emission)),
       percent(s.leave_initial),
       percent(s.to_other_F),
       hi > lo ? percent(lo) + " to " + percent(hi) : percent(lo),
     ]);
   }
+  const hfs = current.profile.excited_hfs_MHz;
+  byId("constants").textContent = hfs?.value
+    ? "Excited-state constants from the profile · " + hfs.source
+    : "Using the historical excited-state constants. In the example, the Hao values raise short-pulse BDx transfer into F = 2 by about 11–12%. See Methods & units for the source comparison.";
+  const sensed = current.beams[beam][mix];
+  byId("sensitivity").textContent = ["b", "r"].filter(k => sensed[k].sensitivity).map(k => {
+    const d = sensed[k].sensitivity;
+    return k + " · state-loss slope " + two(d.per_mT.leave_initial) + " /mT, " + two(d.per_MHz.leave_initial) + " /MHz"
+      + " · manifold-transfer slope " + two(d.per_mT.to_other_F) + " /mT, " + two(d.per_MHz.to_other_F) + " /MHz";
+  }).join(". ") + (current.warnings?.length ? ". " + current.warnings.join(". ") : "");
+  const scan = byId("scan").tBodies[0];
+  scan.replaceChildren();
+  const names = {direct: "Direct", shelved_ideal_swap: "Ideal b ↔ r swap", shelved_profile_response: "Shelved profile response"};
+  for (const r of current.calibration_scan?.[beam] || []) {
+    for (const [mode, f] of Object.entries(r.readouts)) {
+      row(scan, [two(r.fluence_scale), two(r.mean_photons), percent(r.to_other_F), names[mode] || mode,
+                 f.shots_per_arm === null ? "Unresolved" : "≈ " + approxShots(f.shots_per_arm),
+                 f.seconds_per_arm === null ? "Measure cycle" : f.seconds_per_arm.map(two).join(" / ") + " s"]);
+    }
+  }
+  if (!scan.rows.length) row(scan, ["Recalculate this archived profile to forecast depumping."]);
   const budget = current.five_se_forecast_prepared_r;
   byId("budget").textContent =
     budget.shots_per_beam === null
       ? "Profile shot forecast unavailable: check readout coverage and template separation."
       : "At the profile settings, the prepared-r difference reaches five expected standard errors at " +
-        budget.shots_per_beam +
+        "about " + approxShots(budget.shots_per_beam) +
         " shots per beam" +
         (budget.total_seconds === null
           ? " (cycle time missing)."
           : " (" +
-            budget.total_seconds.toPrecision(3) +
+            two(budget.total_seconds) +
             " s total, before calibration).");
   byId("fit").textContent = Object.entries(current.mixture_by_setting || {})
     .map(
@@ -172,9 +219,9 @@ function render() {
         " · Fitted BDx exposure fraction: " +
         (s.bdx_fraction === null
           ? s.status
-          : s.bdx_fraction.toFixed(3) +
+          : s.bdx_fraction.toPrecision(2) +
             " ± " +
-            s.fraction_se.toFixed(3) +
+            s.fraction_se.toPrecision(2) +
             " (one standard error, " +
             s.status +
             ")"),
@@ -182,7 +229,9 @@ function render() {
     .join(" / ");
   const body = byId("calibrations").tBodies[0];
   body.replaceChildren();
-  for (const [k, [label, method]] of Object.entries(measurements)) {
+  for (const k of Object.keys(current.calibration)) {
+    const [label, method] = measurements[k] || [k.replace("sequence.", "").replaceAll("_", " "),
+      k.startsWith("sequence.") ? current.profile.sequence.kind + " sequence calibration" : "Session calibration"];
     const status = current.calibration[k];
     const gaps =
       k === "bright_counts"
@@ -201,7 +250,8 @@ function render() {
         (gaps.length ? " Missing state counts: " + gaps.join(" / ") + "." : ""),
     ]).cells;
     cells[1].className = status;
-    const input = current.profile.inputs[k];
+    const input = current.profile.inputs[k] || current.profile[k] ||
+      current.profile.sequence?.inputs?.[k.slice("sequence.".length)] || {value: null};
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = "Input record";

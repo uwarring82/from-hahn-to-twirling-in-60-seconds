@@ -6,11 +6,14 @@ are documented in mg25-calibration.md. SPDX-License-Identifier: MIT
 from math import sqrt
 
 import numpy as np
+from scipy.linalg import expm
 
-from mg25_levels import GAMMA_MHZ, I_NUC, wigner_3j
+from mg25_levels import D1_LINEWIDTH_MHZ, GAMMA_MHZ, I_NUC, wigner_3j
 
 # (J, magnetic dipole A/MHz, quadrupole B/MHz, electronic Zeeman g)
 GROUND = (0.5, -1788.76275285 / 3, 0., 2.0023)
+# Legacy design constants: Hemmerling (2011), Fig. 2.2. For the Hao et al. measurement
+# (doi:10.1103/PhysRevA.107.L020803) and profile overrides, see mg25-calibration.md.
 D1 = (0.5, -103.4, 0., 2/3)
 D2 = (1.5, -19.29, 22., 4/3)
 MU_B_MHZ_MT = 13.996245
@@ -53,8 +56,8 @@ def manifold(constants, field_mt):
     return basis, labels, np.array(energies), vectors
 
 
-def component_weights(beam, field_mt, detuning_mhz):
-    """Per-polarisation emission weights for b and r at fixed fluence.
+def component_weights(beam, field_mt, detuning_mhz, hyperfine=None):
+    """Per-polarisation emission weights for all twelve initial ground states at fixed fluence.
 
     Each entry is a vector over final ground states. A unit weight is the
     total emission on the resonant reference line in pure sigma+.
@@ -62,9 +65,13 @@ def component_weights(beam, field_mt, detuning_mhz):
     if beam == 'bdx':
         constants, linewidth, ref, excited_ref = D2, GAMMA_MHZ, B_STATE, (4, 4)
     elif beam == 'red':
-        constants, linewidth, ref, excited_ref = D1, 41.3, R_STATE, (3, 3)
+        constants, linewidth, ref, excited_ref = D1, D1_LINEWIDTH_MHZ, R_STATE, (3, 3)
     else:
         raise ValueError(f'unknown probe {beam}')
+    if hyperfine is not None:
+        j, _, _, g = constants
+        constants = ((j, hyperfine['A_D2'], hyperfine['B_D2'], g) if beam == 'bdx'
+                     else (j, hyperfine['A_D1'], 0., g))
     ground, labels, eg, vg = manifold(GROUND, field_mt)
     excited, elabels, ee, ve = manifold(constants, field_mt)
     je = constants[0]
@@ -87,5 +94,38 @@ def component_weights(beam, field_mt, detuning_mhz):
 
     scale = emission(ref, 1, 0).sum()
     weights = {s: np.array([emission(s, q, detuning_mhz) / scale for q in Q])
-               for s in (B_STATE, R_STATE)}
+               for s in labels}
     return labels, weights
+
+
+def transition_rates(labels, channels, fractions):
+    """Rates per reference fluence, indexed by final state then initial state."""
+    return np.column_stack([np.asarray(fractions) @ channels[state] for state in labels])
+
+
+def propagate(rates, dose, solver='rate'):
+    """Return final populations (columns), mean photon counts and first-event probabilities.
+
+    A photon that returns to the same state contributes to the count but leaves
+    the population unchanged. Before its first photon the ion stays in its
+    prepared basis state, so the first-event hazard is constant.
+    """
+    totals = rates.sum(axis=0)
+    count_if_unchanged = dose * totals
+    p_any = -np.expm1(-count_if_unchanged)
+    generator = rates.copy()
+    np.fill_diagonal(generator, 0)
+    np.fill_diagonal(generator, -generator.sum(axis=0))
+    n = len(totals)
+    if solver == 'linear':
+        return np.eye(n) + dose * generator, count_if_unchanged, p_any
+    if solver != 'rate':
+        raise ValueError(f'unknown population solver {solver}')
+    # Integrate dN/dx = totals @ p along with dp/dx = generator @ p.
+    augmented = np.zeros((n + 1, n + 1))
+    augmented[:n, :n] = generator
+    augmented[n, :n] = totals
+    evolution = expm(dose * augmented)
+    if not np.all(np.isfinite(evolution)) or not np.allclose(evolution[:n, :n].sum(axis=0), 1, atol=1e-10, rtol=0):
+        raise ValueError('fluence exceeds numerical range for population propagation')
+    return evolution[:n, :n], evolution[n, :n], p_any
