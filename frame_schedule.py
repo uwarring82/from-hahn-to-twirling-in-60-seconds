@@ -110,6 +110,25 @@ def linear_drift_leak(labels, cycle_by_label):
     return float(t[labels == 0].mean() - t[labels == 1].mean())
 
 
+def arm_estimates(labels, offset, response):
+    """Tagged difference D and pooled mean for y_n = offset_n + s_n response_n.
+
+    s_n = +1 for label 0 (branch I) and -1 for label 1 (branch X).  offset is
+    a per-shot common additive term, such as a readout offset; response is the
+    branch-antisymmetric part, such as the signed Y response to a detuning.
+    Returns (D, pooled) with D = (mean y | I - mean y | X) / 2.
+
+    Over complete binary Thue–Morse blocks of 2^K shots, a polynomial offset of
+    degree <= K-1 cancels in D, which reports the plain mean of the response.
+    A polynomial response of degree <= K-1 cancels in the pooled mean, which
+    reports the plain mean of the offset.
+    """
+    labels = np.asarray(labels)
+    s = 1 - 2 * labels
+    y = np.asarray(offset, dtype=float) + s * np.asarray(response, dtype=float)
+    return float((y[labels == 0].mean() - y[labels == 1].mean()) / 2), float(y.mean())
+
+
 def coin_allocation_penalty(n_shots):
     """Fair coin over two branches: (E[1/n_I + 1/n_X] given both non-empty) / (4/N), and P(empty branch)."""
     n_shots = index(n_shots)
