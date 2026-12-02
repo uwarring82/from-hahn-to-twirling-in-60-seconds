@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+from urllib.parse import urljoin
 
 from jsonschema import Draft202012Validator, FormatChecker
 from playwright.sync_api import expect, sync_playwright
@@ -66,7 +67,35 @@ def check_calibration(page, validator):
     check_refit(full)
 
 
+def check_workbench(page, base):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "research/")
+    assert page.locator("html").evaluate("(e) => e.scrollWidth") == 390, "Workbench overflows a phone viewport"
+    expect(page.get_by_role("heading", name="Research workbench")).to_be_visible()
+    for title in ("Theory", "Experiment", "Numerics"):
+        expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+    expect(page.locator("#status")).to_contain_text("Illustrative Mg-25 session")
+    expect(page.locator("#calibrations tbody tr")).to_have_count(10)
+    page.select_option("#beam", "red")
+    page.select_option("#mix", "pure")
+    expect(page.locator("#predictions tbody tr").first.locator("td").nth(1)).to_have_text("0%")
+    modified = json.loads((REPO / "research/example-result.json").read_text())
+    modified["profile"]["experiment"] = "Independent example"
+    page.locator("#file").set_input_files({"name": "local.json", "mimeType": "application/json",
+                                           "buffer": json.dumps(modified).encode()})
+    expect(page.locator("#status")).to_contain_text("Independent example")
+    # Check that every route resolves under the project prefix.
+    for link in page.locator("main a[href]").all():
+        href = link.get_attribute("href")
+        if href.startswith("https:"):
+            continue
+        response = page.request.get(urljoin(page.url, href))
+        assert response.ok, f"Workbench link failed: {href}"
+    page.set_viewport_size({"width": 1280, "height": 800})
+
+
 def check_site(page, base):
+    check_workbench(page, base)
     runs = REPO / "runs"
     expected = sorted(p.name for p in runs.glob("*.json") if p.name != "catalog.json")
     catalog = page.request.get(base + "runs/catalog.json")

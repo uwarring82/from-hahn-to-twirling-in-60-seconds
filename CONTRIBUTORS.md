@@ -71,6 +71,8 @@ During integration of pull request #16, OpenAI Codex corrected the estimator for
 
 For the ²⁵Mg⁺ scattering benchmark, Claude (Claude Opus 5.5) proposed the red transition and readout in the [red-transition lab note](lab-notes/2026-12-02-mg25-red-transition.md). It wrote `mg25_levels.py` and its tests and checked the linewidth and hyperfine constants against Clos et al. (2014) and Brewer et al. (arXiv:1903.04661). OpenAI Codex verified the journal reference during integration, corrected the detuning and exposure normalization, and clarified the readout assumptions.
 
+At U.W.’s request, OpenAI Codex built the research workbench, finite-field scattering calculation, calibration workflow and tests. The published example is illustrative.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:
