@@ -12,6 +12,7 @@ def test_known_3j_and_6j_values():
     assert mg.wigner_3j_squared(F(1, 2), F(1, 2), 1, F(1, 2), F(-1, 2), 0) == F(1, 6)
     assert mg.wigner_6j_squared(F(1, 2), F(1, 2), 1, F(1, 2), F(1, 2), 0) == F(1, 4)
     assert mg.wigner_3j_squared(1, 1, 1, 1, 1, 1) == 0
+    assert mg.wigner_3j_squared(1, 1, 1, F(1, 2), -F(1, 2), 0) == 0
 
 
 def test_sum_rules():
@@ -58,3 +59,18 @@ def test_command_line(capsys):
     mg.main(["--emission", "0.05"])
     out = capsys.readouterr().out
     assert "P1/2 |3',+3'>: |3,+3> 1/3, |3,+2> 1/9, |2,+2> 5/9" in out
+
+
+def test_detuning_and_equal_superposition_exposure():
+    # Halfway between the two transitions the line shapes agree.
+    halfway = mg.transfer_estimate(bdx_detuning_mhz=-mg.GROUND_HFS_MHZ / 2)
+    assert abs(halfway["BDx off-resonant rate ratio r/b"] - 4 / 9) < 1e-14
+    for detuning in (0, -mg.GROUND_HFS_MHZ / 2, -mg.GROUND_HFS_MHZ):
+        est = mg.transfer_estimate(emission_superposition=0.03, bdx_detuning_mhz=detuning)
+        assert abs((est["BDx emission probability from b"] + est["BDx emission probability from r"]) / 2 - 0.03) < 1e-14
+    assert mg.transfer_estimate(bdx_detuning_mhz=-mg.GROUND_HFS_MHZ)["BDx off-resonant rate ratio r/b"] > 1
+
+
+def test_uninformative_exposures_and_readout():
+    for params in ({"emission_superposition": 0}, {"dark_to_bright": 0.5, "bright_to_dark": 0.5}):
+        assert mg.transfer_estimate(**params)["shots per illumination for 5 sigma"] == float("inf")

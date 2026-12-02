@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import argparse
 from fractions import Fraction
-from math import factorial, sqrt
+from math import factorial, inf, isfinite, sqrt
 
 I_NUC = Fraction(5, 2)
 J_S = Fraction(1, 2)
@@ -29,7 +29,7 @@ J_D2 = Fraction(3, 2)
 
 # Constants used for the off-resonant estimate (MHz).
 GAMMA_MHZ = 41.8      # D2 natural linewidth / 2 pi, as quoted by Clos et al., PRL 112, 113003 (2014)
-GROUND_HFS_MHZ = 1788.763  # |Delta W| / h, Brewer et al., arXiv:1903.04661
+GROUND_HFS_MHZ = 1788.763  # |Delta W| / h, Brewer et al., Phys. Rev. A 100, 013409 (2019)
 
 
 def _fact(x):
@@ -52,7 +52,8 @@ def wigner_3j_squared(j1, j2, j3, m1, m2, m3):
     j1, j2, j3, m1, m2, m3 = map(Fraction, (j1, j2, j3, m1, m2, m3))
     if m1 + m2 + m3 != 0 or not _triangle(j1, j2, j3):
         return Fraction(0)
-    if abs(m1) > j1 or abs(m2) > j2 or abs(m3) > j3:
+    if any(abs(m) > j or (j - m).denominator != 1
+           for j, m in ((j1, m1), (j2, m2), (j3, m3))):
         return Fraction(0)
     pre = _delta(j1, j2, j3) * _fact(j1 + m1) * _fact(j1 - m1) * _fact(j2 + m2) * _fact(j2 - m2) \
         * _fact(j3 + m3) * _fact(j3 - m3)
@@ -139,13 +140,25 @@ def transfer_estimate(emission_superposition=0.05, gamma_mhz=GAMMA_MHZ, bdx_detu
     """
     if bdx_detuning_mhz is None:
         bdx_detuning_mhz = -gamma_mhz / 2
-    q_red_r = 2 * emission_superposition            # b contributes nothing
-    q_bdx_b = 2 * emission_superposition            # r contributes ~1e-4 of this
+    if not 0 <= emission_superposition <= 0.5:
+        raise ValueError("the matched exposure must give a probability between 0 and 1 on r")
+    if not (0 <= dark_to_bright <= 1 and 0 <= bright_to_dark <= 1):
+        raise ValueError("readout error probabilities must lie between 0 and 1")
+    if not all(map(isfinite, (gamma_mhz, bdx_detuning_mhz, hfs_mhz, z, relative))):
+        raise ValueError("linewidth, detunings and precision targets must be finite")
+    if min(gamma_mhz, hfs_mhz, z, relative) <= 0:
+        raise ValueError("linewidth, hyperfine splitting and precision targets must be positive")
+    q_red_r = 2 * emission_superposition
     leave_red = 1 - float(decay_branching(J_D1, 3, 3)[(2, 2)])
     leave_bdx = 1 - float(decay_branching(J_D2, 3, 3)[(2, 2)])
     strength = float(sigma_plus_strength(2, 2, J_D2, 3) / sigma_plus_strength(3, 3, J_D2, 4))
-    lorentz = (gamma_mhz**2 / 4 + bdx_detuning_mhz**2) / (gamma_mhz**2 / 4 + hfs_mhz**2)
-    q_bdx_r = q_bdx_b * strength * lorentz
+    # F=2 is above F=3 in the ground manifold. Ignoring excited-state and Zeeman
+    # shifts, the optical transition from r is lower in frequency by hfs_mhz.
+    detuning_r = bdx_detuning_mhz + hfs_mhz
+    halfwidth_sq = (gamma_mhz / 2) ** 2
+    rate_ratio = strength * (halfwidth_sq + bdx_detuning_mhz**2) / (halfwidth_sq + detuning_r**2)
+    q_bdx_b = 2 * emission_superposition / (1 + rate_ratio)
+    q_bdx_r = q_bdx_b * rate_ratio
     p_red, p_bdx = q_red_r * leave_red, q_bdx_r * leave_bdx
 
     def measured(p):
@@ -153,17 +166,19 @@ def transfer_estimate(emission_superposition=0.05, gamma_mhz=GAMMA_MHZ, bdx_detu
 
     m_red, m_bdx = measured(p_red), measured(p_bdx)
     spread = sqrt(m_red * (1 - m_red) + m_bdx * (1 - m_bdx))
-    diff = m_red - m_bdx
+    diff = (1 - (bright_to_dark + dark_to_bright)) * (p_red - p_bdx)
+    shots_for_unit_snr = (spread / diff) ** 2 if diff else inf
     return {
         "red emission probability from r": q_red_r,
+        "BDx emission probability from b": q_bdx_b,
         "BDx emission probability from r": q_bdx_r,
-        "BDx off-resonant rate ratio r/b": strength * lorentz,
+        "BDx off-resonant rate ratio r/b": rate_ratio,
         "transfer into F=3, red": p_red,
         "transfer into F=3, BDx": p_bdx,
         "bright fraction, red": m_red,
         "bright fraction, BDx": m_bdx,
-        f"shots per illumination for {z:g} sigma": (z * spread / diff) ** 2,
-        f"shots per illumination for {relative:.0%} on the difference": (spread / (relative * diff)) ** 2,
+        f"shots per illumination for {z:g} sigma": z**2 * shots_for_unit_snr,
+        f"shots per illumination for {relative:.0%} on the difference": shots_for_unit_snr / relative**2,
     }
 
 
