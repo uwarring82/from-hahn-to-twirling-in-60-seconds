@@ -69,6 +69,8 @@ After review of pull request #15, Ulrich Warring delimited the schedule's drift 
 
 During integration of pull request #16, OpenAI Codex corrected the estimator for unsigned frame labels and checked how the pooled residual depends on the position of the fringe extremum within an eight-shot block.
 
+For the ²⁵Mg⁺ scattering benchmark, Claude (Claude Opus 5.5) proposed the red transition and readout in the [red-transition lab note](lab-notes/2026-12-02-mg25-red-transition.md). It wrote `mg25_levels.py` and its tests and checked the linewidth and hyperfine constants against Clos et al. (2014) and Brewer et al. (arXiv:1903.04661).
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:
