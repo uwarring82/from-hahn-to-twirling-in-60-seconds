@@ -6,8 +6,8 @@ H_g = g^dagger H g, L_g = -i[H_g, .] and H_bar = |G|^-1 sum_g H_g.
     twirl (one frame per shot, outcomes pooled):
         |G|^-1 sum_g exp(T L_g)
           = exp[T L(H_bar) + T^2 mean_g D[Delta_g] + C_3 + O(T^4)] (cumulants)
-        C_3 = -(T^3/12) mean_g [L(Delta_g), [L(Delta_g), L(H_bar)]] when the
-        Delta_g come in +/- pairs (true for {I, X} and the Pauli group)
+        C_3 = -(T^3/12) mean_g [L(Delta_g), [L(Delta_g), L(H_bar)]]
+              + (T^3/6) mean_g L(Delta_g)^3
     echo (every frame visited within one shot, time-ordered):
         prod_k exp(tau L_{g_k}),  tau = T / n
           = exp[T L(H_bar) + L(K_2) + O(T^3)]                     (Magnus)
@@ -94,7 +94,7 @@ def twirl_channel(h, group, T):
 def echo_channel(h, frames, T):
     """Coherent sequence: equal time T/n in each frame, frames[0] first in time."""
     tau = T / len(frames)
-    out = np.eye(4, dtype=complex)
+    out = np.eye(h.shape[0]**2, dtype=complex)
     for g in frames:
         out = expm(tau * liouvillian(toggled(h, g))) @ out
     return out
@@ -118,20 +118,19 @@ def twirl_second_order(h, group, T):
 
 
 def twirl_third_order(h, group, T):
-    """-(T^3/12) mean_g [L(Delta_g), [L(Delta_g), L(H_bar)]].
+    """Third log coefficient for a uniform frame mixture.
 
-    Third-order term of the logarithm of the pooled channel when the odd
-    moments of Delta_g vanish.  Zero when H_bar commutes with every Delta_g,
-    e.g. for a pure detuning (H_bar = 0).
+    Opposite deviations cancel the cubic moment. The double commutator
+    can still survive when the mean generator and deviations do not commute.
     """
     hbar = group_average(h, group)
     lbar = liouvillian(hbar)
-    total = np.zeros((4, 4), dtype=complex)
+    total = np.zeros_like(lbar)
     for g in group:
         ld = liouvillian(toggled(h, g) - hbar)
         inner = ld @ lbar - lbar @ ld
-        total = total + ld @ inner - inner @ ld
-    return -(T**3 / 12) * total / len(group)
+        total += 2 * ld @ ld @ ld - (ld @ inner - inner @ ld)
+    return (T**3 / 12) * total / len(group)
 
 
 def twirl_variance(h, group, T):

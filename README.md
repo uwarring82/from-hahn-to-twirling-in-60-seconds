@@ -58,7 +58,7 @@ The [simulation lab](simulator.html) runs locally in the browser. Download JSON 
 | `echo_twirl_perspective.md` | Perspective and experimental proposal (discussion draft) |
 | [echo-twirl-relation.md](echo-twirl-relation.md) | Derivation note: echo and twirl as Magnus and cumulant expansions of one group average, with a literature map |
 | `echo_twirl_relation.py`, `test_echo_twirl_relation.py` | Superoperator checks of the derivation note (NumPy only) |
-| `frame_schedule.py`, `test_frame_schedule.py` | Thue–Morse (Prouhet) frame schedules for one or more twirl types, with drift-cancellation and variance checks |
+| `frame_schedule.py`, `test_frame_schedule.py` | Thue–Morse (Prouhet) frame schedules for two or more twirl types, with drift-cancellation and variance checks |
 | [lab-notes/](lab-notes/README.md) | Dated discussion records: who proposed what, what was checked or corrected, what remains open |
 | `echo_twirl.py` | Finite-pulse Bloch model; regenerates the three files below |
 | [sensing_pilot.py](sensing_pilot.py) | Forecast phase intercepts and slope uncertainties for the four-wait bias scan |

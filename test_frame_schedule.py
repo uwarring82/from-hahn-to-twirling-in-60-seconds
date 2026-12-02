@@ -91,3 +91,12 @@ def test_command_line(tmp_path):
     fs.main(["--types", "4", "--block", "16", "--blocks", "2", "--seed", "3", "--csv", str(out)])
     rows = out.read_text().strip().splitlines()
     assert rows[0] == "shot,block,offset,label" and len(rows) == 33
+
+
+def test_invalid_base_and_pilot_sized_allocation():
+    with np.testing.assert_raises(ValueError):
+        fs.schedule(1, 8, k=1)
+    with np.testing.assert_raises(ValueError):
+        fs.prouhet_label(-1)
+    penalty, empty = fs.coin_allocation_penalty(125_000)
+    assert 1 < penalty < 1.00001 and empty == 0

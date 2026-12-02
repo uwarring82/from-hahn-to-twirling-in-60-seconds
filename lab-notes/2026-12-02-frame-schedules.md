@@ -23,7 +23,7 @@ Claude quantified the two cases at contrast V = 0.94, by exact sums and a seeded
 
 **Remedy if a coin is used.** Record the bit and take the pooled value as the equal-weight mean of the two branch means, which is post-stratification. The data are then no longer frame-blind.
 
-**Why not a fixed alternation.** Claude noted that I X I X … is the echo moved up from within a shot to across shots. It cancels slow drift, but any disturbance that repeats with the alternation period lines up with the label. The coin is the twirl at the same level: immune to such patterns but noisy. Claude's first proposal was randomised balanced blocks, either I X X I or X I I X per block, chosen by coin.
+**Why not a fixed alternation.** Claude noted that I X I X … is the echo moved up from within a shot to across shots. Alternation balances a constant common offset, but a linear drift leaves a residual and a disturbance at the alternation period can line up with the label. The coin is the twirl at the same level: uncorrelated with such patterns in expectation, with finite-sample fluctuations. Claude's first proposal was randomised balanced blocks, either I X X I or X I I X per block, chosen by coin.
 
 ## Thue–Morse
 
@@ -31,7 +31,7 @@ U.W. proposed the Thue–Morse sequence instead, which also gives fair sampling 
 
 Claude checked the properties numerically; all are now tests.
 
-- **Drift cancellation.** Label shot n by the parity of its binary digit sum (ABBABAAB…). In every aligned block of 2^K shots the two labels have equal power sums Σ nʲ for j ≤ K − 1. The difference of branch means therefore cancels polynomial drift in the shot index up to degree K − 1: linear in 4 shots, quadratic in 8, cubic in 16. This is Prouhet's 1851 solution of the Prouhet–Tarry–Escott problem. [Allouche and Shallit (1999)](https://doi.org/10.1007/978-1-4471-0551-0_1)
+- **Drift cancellation.** Label shot n by the parity of its binary digit sum (ABBABAAB…). In every aligned block of 2^K shots the two labels have equal power sums Σ nʲ for j ≤ K − 1. The difference of branch means therefore cancels a shared additive drift in the shot index up to degree K − 1: linear in 4 shots, quadratic in 8, cubic in 16. This is Prouhet's 1851 solution of the Prouhet–Tarry–Escott problem. [Allouche and Shallit (1999)](https://doi.org/10.1007/978-1-4471-0551-0_1)
 - **Balance.** Every aligned pair is AB or BA, so the schedule is balanced at every even shot count. The 8.6× gain for the pooled null holds throughout.
 - **More twirl types.** Label shot n by the sum of its base-k digits, mod k. In blocks of k^m, each label occurs equally often and the labels share power sums up to degree m − 1. For the Pauli twirl (k = 4), 16 shots cancel linear drift and 64 also quadratic.
 - **Relation to concatenated decoupling.** Concatenating a single-axis echo with itself gives toggling-frame signs + −, + − − +, + − − + − + + −: Thue–Morse. This is the single-axis case of concatenated decoupling. [Khodjasteh and Lidar (2005)](https://doi.org/10.1103/PhysRevLett.95.180501) A Thue–Morse frame schedule is concatenated decoupling applied across runs, and it inherits the echo side's trade-off.
@@ -39,7 +39,7 @@ Claude checked the properties numerically; all are now tests.
 **Caveats found in the checks:**
 
 1. **A short-period peak.** For a 64-shot schedule the label spectrum is suppressed near zero frequency as ω¹², which is why drift cancels. It peaks near a period of three shots, at 12.4 times its average. Anything that repeats on that scale correlates with the label. A random complement per block (for k types, a random cyclic relabelling) keeps the cancellation within each block and removes only correlations longer than a block. So keep blocks as short as the drift order requires.
-2. **Index, not time.** The cancellation holds in shot index. The sensing note's X branch adds 20 µs before padding. With a 2% longer cycle in one branch, a linear drift leaks 1% of the drift per cycle into D, and the cancellation falls back to degree 0. Pad both branches to equal cycle times.
+2. **Index, not time.** The cancellation holds in shot index. The sensing note's X branch adds 20 µs before padding. With a 2% longer cycle in one branch, a common additive readout offset linear in start time leaks 1% of its change per nominal cycle into the difference of branch means, and the cancellation falls back to degree 0. Pad both branches to equal cycle times and check when the offset is sampled. A detuning drift enters the arms with opposite signs and survives in the tagged estimate.
 3. **Complete blocks only.** Analyse in whole blocks of 2^K (or k^m) shots.
 
 A comparable route in torsion-balance metrology alternates A and B and removes polynomial drift afterwards, with a stated statistical cost for small data sets. [Swanson and Schlamminger, Meas. Sci. Technol. 21, 115104 (2010)](https://doi.org/10.1088/0957-0233/21/11/115104) Thue–Morse achieves the same cancellation by ordering, with plain differences of means. Whether one or the other is preferable for ion data is not settled here. No search was made for earlier uses of Thue–Morse ordering in quantum sensing experiments.
@@ -58,7 +58,7 @@ python frame_schedule.py --types 4 --block 16 --blocks 2 --csv schedule.csv
 python -m pytest test_frame_schedule.py
 ```
 
-The generator writes `shot,block,offset,label` rows for the control computer. The ten tests cover:
+The generator writes `shot,block,offset,label` rows for the control computer. The tests cover:
 - the patterns and cancellation degrees, including after random relabelling;
 - the timing leak;
 - the coin penalties and the pooled-null variances, the latter checked by seeded simulation;

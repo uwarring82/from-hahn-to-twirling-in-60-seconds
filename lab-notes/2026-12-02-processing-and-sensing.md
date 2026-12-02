@@ -28,9 +28,9 @@ Claude accepted the geometry and proposed three refinements.
 | | Same wrap every run | Wrap drawn at random each run |
 |---|---|---|
 | **Pieces wrapped** | Dynamical decoupling | Random decoupling |
-| **Whole algorithm wrapped** | A relabelled algorithm: no effect | Twirl |
+| **Whole algorithm wrapped** | One conjugated algorithm; equivalent under a consistent change of frame | Twirl |
 
-**2. Decoupling stabilises; a twirl reshapes.** Decoupling cancels error amplitude within the run. A twirl leaves the average error unchanged and changes its form: a Pauli-twirled channel has the same average gate fidelity as the bare channel, while the worst-case (diamond-norm) error falls. [Figueroa-Romero et al., Quantum Sci. Technol., App. A](https://doi.org/10.1088/2058-9565/ad3f44) · [Ware et al., Phys. Rev. A 103, 042604 (2021), App. C](https://doi.org/10.1103/PhysRevA.103.042604) “Tailoring” or “symmetrising” describes the twirl more accurately than “stabilising”.
+**2. Decoupling stabilises; a twirl reshapes.** Decoupling cancels error amplitude within the run. A twirl leaves the average error unchanged and changes its form: a Pauli-twirled channel has the same average gate fidelity as the bare channel, and its diamond distance to the identity can decrease or stay equal. [Figueroa-Romero et al., Quantum Sci. Technol., App. A](https://doi.org/10.1088/2058-9565/ad3f44) · [Ware et al., Phys. Rev. A 103, 042604 (2021), App. C](https://doi.org/10.1103/PhysRevA.103.042604) “Tailoring” or “symmetrising” describes the twirl more accurately than “stabilising”.
 
 **3. The undo pulse separates processing from sensing.** Wrapping an algorithm A in g … g† changes A unless A commutes with g. Randomised compiling applies, after the gate, the inverse of g conjugated by the ideal gate. The ideal algorithm stays invariant, and only its error is twirled. This works because a processor knows its ideal algorithm. A sensor does not, since the unknown part of A is the signal. A sensor therefore has two options:
 - wrap with operations that commute with the signal (the first-order rule above); or
@@ -41,6 +41,8 @@ The pooled twirl in this repository does neither, and averages the first-order s
 **Working formulation agreed at the end of the exchange:**
 
 > Dynamical decoupling wraps pieces of the algorithm and composes them within one run; it reduces the error. Twirling wraps the whole algorithm and averages over runs; it reshapes the error without reducing it. Processing can always undo the wrap because it knows its algorithm; sensing must either wrap with operations that commute with the signal, or keep the record of the wrap.
+
+For an error channel defined relative to the intended gate, conjugation preserves average gate fidelity and convexity bounds the diamond distance of the mixture. Implementing the processor’s correction also requires an accessible conjugated gate. A sensor can retain second-order amplitude information after pooling, even when it loses the signed linear response.
 
 ## Checks
 

@@ -143,3 +143,14 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_cubic_moment_for_an_unpaired_orbit():
+    # A cyclic qutrit group has commuting toggles but nonzero third moment.
+    shift = np.roll(np.eye(3), 1, axis=0)
+    group = (np.eye(3), shift, shift @ shift)
+    h = np.diag([0., 1., 3.])
+    generators = [rel.liouvillian(rel.toggled(h, g)) for g in group]
+    cubic = sum(np.linalg.matrix_power(l, 3) for l in generators) / 18
+    assert np.linalg.norm(cubic) > 0.1
+    np.testing.assert_allclose(rel.twirl_third_order(h, group, 1.), cubic, atol=1e-14)

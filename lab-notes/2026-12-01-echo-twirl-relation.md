@@ -21,7 +21,7 @@ The two series share the first term, the group average H̄ of the Hamiltonian. A
 | Vanishes when | H is already invariant | the toggled Hamiltonians commute |
 
 Three consequences were drawn and checked:
-1. **Pooling over {I, X} keeps only even orders.** The frame bit restores the odd ones. The conditional Y statistic is exactly the first-order term that pooling discards.
+1. **Pooling over {I, X} keeps only even powers of δ.** The frame bit restores the odd ones. The conditional Y statistic recovers the first-order detuning signal near zero.
 2. **Mixing the two echo orders removes the commutator from pooled data.** It reappears as a contrast loss θ²/2 with θ = εδT²/4. [TEAM.md](../TEAM.md) already posed this loss as a question. The derivation identifies it as the second cumulant of the order-signed rotation.
 3. **Random segments interpolate between the twirl and decoupling.** Drawing an independent frame for each of n segments shrinks the dissipator as 1/n. For a pure detuning the pooled coherence is cos(φ/n)ⁿ. The echo is not the large-n limit of this family; it is the balanced member.
 
@@ -38,7 +38,7 @@ Examples used ε/2π = 300 Hz and δ/2π = 700 Hz with ideal pulses.
 
 ## Correction made during the session
 
-In the first reply Claude stated that the twirl's leftover error after the second-order term grows as T⁴. That was a crossover misread from three time points. In general the leftover error grows as T³, from the nested commutator C₃ = −(T³/12)⟨[L(Δ_g), [L(Δ_g), L(H̄)]]⟩. It drops to T⁴ only when H̄ commutes with every Δ_g, as for a pure detuning. The derivation note, the code and the tests use the corrected statement.
+In the first reply Claude stated that the twirl's leftover error after the second-order term grows as T⁴. That was a crossover misread from three time points. For the {I, X} example the residual grows as T³, from the nested commutator C₃ = −(T³/12)⟨[L(Δ_g), [L(Δ_g), L(H̄)]]⟩. It drops to T⁴ only when H̄ commutes with every Δ_g, as for a pure detuning. The derivation note, the code and the tests use the corrected statement.
 
 ## Literature
 
@@ -50,7 +50,7 @@ The relation is not new in substance.
 The derivation note claims only:
 - the paired statement of both second-order terms;
 - C₃;
-- the even-order property of pooling;
+- evenness of the pooled channel in the sign-reversed perturbation;
 - the use of the order-randomised echo as a control arm.
 
 All of these are marked unverified for priority, because several full texts were not read. The derivation note's search record lists what was and was not read.

@@ -7,10 +7,10 @@ Shot n of a k-type twirl receives the label
 the Prouhet generalisation of the Thue–Morse sequence (k = 2 gives ABBABAAB…).
 In every aligned block of k^m shots each label occurs k^(m-1) times and the
 labels have equal power sums sum_n n^j for j = 0, …, m-1.  A contrast between
-label means therefore cancels polynomial drift in the shot index up to degree
+label means therefore cancels shared additive polynomial drift in the shot index up to degree
 m-1.  A random cyclic relabelling per block (for k = 2, the block or its
-complement) keeps these properties within each block and removes correlations
-longer than a block.
+complement) keeps these properties within each block and makes contributions
+from distinct block relabellings independent.
 
 The module also gives the closed forms used in the lab note on frame
 schedules: the allocation penalty of a fair coin for the tagged difference,
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from math import comb
+from operator import index
 
 import numpy as np
 
@@ -35,6 +35,9 @@ LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 def prouhet_label(n, k=2):
     """(Sum of the base-k digits of n) mod k."""
+    n, k = index(n), index(k)
+    if n < 0 or k < 2:
+        raise ValueError("use a nonnegative shot index and at least two frame types")
     s = 0
     while n:
         s += n % k
@@ -44,6 +47,9 @@ def prouhet_label(n, k=2):
 
 def block_order(block, k):
     """m with block = k**m, or ValueError."""
+    block, k = index(block), index(k)
+    if k < 2:
+        raise ValueError("use at least two frame types")
     m, size = 0, 1
     while size < block:
         size *= k
@@ -96,7 +102,7 @@ def start_times(labels, cycle_by_label):
 def linear_drift_leak(labels, cycle_by_label):
     """Mean start time of label 0 minus label 1, in nominal cycles.
 
-    For a detuning drifting by s per cycle, the tagged difference of means is
+    For a common additive readout offset drifting by s per cycle, the tagged difference of means is
     biased by s times this leak.
     """
     labels = np.asarray(labels)
@@ -106,8 +112,15 @@ def linear_drift_leak(labels, cycle_by_label):
 
 def coin_allocation_penalty(n_shots):
     """Fair coin over two branches: (E[1/n_I + 1/n_X] given both non-empty) / (4/N), and P(empty branch)."""
+    n_shots = index(n_shots)
+    if n_shots < 2:
+        raise ValueError("at least two shots are needed to populate both branches")
     p_empty = 2.0 ** (1 - n_shots)
-    mean_inv = sum(comb(n_shots, j) * (1 / j + 1 / (n_shots - j)) for j in range(1, n_shots)) / 2**n_shots
+    # S_n = E[1/K; K>0] for K~Bin(n,1/2), via Pascal's identity.
+    inverse = 0.0
+    for n in range(1, n_shots + 1):
+        inverse = inverse / 2 + (1 - 2.0**(-n)) / n
+    mean_inv = 2 * inverse - p_empty / n_shots
     return mean_inv / (1 - p_empty) * n_shots / 4, p_empty
 
 
@@ -163,11 +176,16 @@ def main(argv=None):
     p.add_argument("--no-relabel", action="store_true", help="plain Prouhet–Thue–Morse blocks")
     p.add_argument("--csv", help="write shot,block,offset,label rows to this file")
     a = p.parse_args(argv)
+    if a.blocks < 1:
+        p.error("--blocks must be positive")
+    try:
+        m = block_order(a.block, a.types)
+    except ValueError as exc:
+        p.error(str(exc))
     labels, offsets = schedule(a.blocks, a.block, a.types, not a.no_relabel, a.seed)
-    m = block_order(a.block, a.types)
     for b in range(a.blocks):
         chunk = labels[b * a.block:(b + 1) * a.block]
-        print(f"block {b}  offset {offsets[b]}  " + "".join(LETTERS[c] for c in chunk))
+        print(f"block {b}  offset {offsets[b]}  " + ("".join(LETTERS[c] for c in chunk) if a.types <= len(LETTERS) else " ".join(map(str, chunk))))
     print(f"each block: every label {a.block // a.types} times; drift cancelled to degree {m - 1}"
           f" (checked: {cancellation_degree(labels[:a.block], a.types)})")
     if a.csv:
