@@ -183,6 +183,13 @@ function render() {
   byId("constants").textContent = hfs?.value
     ? "Excited-state constants from the profile · " + hfs.source
     : "Using the historical excited-state constants. In the example, the Hao values raise short-pulse BDx transfer into F = 2 by about 11–12%. See Methods & units for the source comparison.";
+  const interval = current.d2_interval_check;
+  if (interval && finite(interval.predicted_MHz)) {
+    byId("constants").textContent += " At " + interval.field_mT + " mT, the predicted D2 π line is " +
+      interval.predicted_MHz.toFixed(1) + " MHz relative to the σ⁺ cycling line." +
+      (finite(interval.measured_minus_predicted_MHz)
+        ? " Measured minus predicted: " + interval.measured_minus_predicted_MHz.toFixed(1) + " MHz." : "");
+  }
   const sensed = current.beams[beam][mix];
   byId("sensitivity").textContent = ["b", "r"].filter(k => sensed[k].sensitivity).map(k => {
     const d = sensed[k].sensitivity;
@@ -229,8 +236,10 @@ function render() {
     .join(" / ");
   const body = byId("calibrations").tBodies[0];
   body.replaceChildren();
+  const methods = {...measurements, d2_pi_interval_MHz: ["D2 π-to-cycling interval",
+    "Prepare b and interleave a π depumping scan with a σ⁺ cycling reference. Fit both at the recorded field."]};
   for (const k of Object.keys(current.calibration)) {
-    const [label, method] = measurements[k] || [k.replace("sequence.", "").replaceAll("_", " "),
+    const [label, method] = methods[k] || [k.replace("sequence.", "").replaceAll("_", " "),
       k.startsWith("sequence.") ? current.profile.sequence.kind + " sequence calibration" : "Session calibration"];
     const status = current.calibration[k];
     const gaps =

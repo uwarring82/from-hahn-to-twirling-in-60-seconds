@@ -3,7 +3,7 @@
 All Hamiltonians and detunings use ordinary MHz. Constants and approximations
 are documented in mg25-calibration.md. SPDX-License-Identifier: MIT
 """
-from math import sqrt
+from math import ceil, ldexp, log2, sqrt
 
 import numpy as np
 from scipy.linalg import expm
@@ -56,22 +56,37 @@ def manifold(constants, field_mt):
     return basis, labels, np.array(energies), vectors
 
 
+def excited_constants(beam, hyperfine):
+    if beam == 'bdx':
+        j, a, b, g = D2
+        if hyperfine is not None:
+            a, b = hyperfine['A_D2'], hyperfine['B_D2']
+    elif beam == 'red':
+        j, a, b, g = D1
+        if hyperfine is not None:
+            a = hyperfine['A_D1']
+    else:
+        raise ValueError(f'unknown probe {beam}')
+    return j, a, b, g
+
+
+def d2_pi_interval(field_mt, hyperfine=None):
+    """Signed MHz from b→|4,+4> (sigma+) to b→|3,+3> (pi) on D2."""
+    _, labels, energies, _ = manifold(excited_constants('bdx', hyperfine), field_mt)
+    return float(energies[labels.index((3, 3))] - energies[labels.index((4, 4))])
+
+
 def component_weights(beam, field_mt, detuning_mhz, hyperfine=None):
     """Per-polarisation emission weights for all twelve initial ground states at fixed fluence.
 
     Each entry is a vector over final ground states. A unit weight is the
     total emission on the resonant reference line in pure sigma+.
     """
+    constants = excited_constants(beam, hyperfine)
     if beam == 'bdx':
-        constants, linewidth, ref, excited_ref = D2, GAMMA_MHZ, B_STATE, (4, 4)
-    elif beam == 'red':
-        constants, linewidth, ref, excited_ref = D1, D1_LINEWIDTH_MHZ, R_STATE, (3, 3)
+        linewidth, ref, excited_ref = GAMMA_MHZ, B_STATE, (4, 4)
     else:
-        raise ValueError(f'unknown probe {beam}')
-    if hyperfine is not None:
-        j, _, _, g = constants
-        constants = ((j, hyperfine['A_D2'], hyperfine['B_D2'], g) if beam == 'bdx'
-                     else (j, hyperfine['A_D1'], 0., g))
+        linewidth, ref, excited_ref = D1_LINEWIDTH_MHZ, R_STATE, (3, 3)
     ground, labels, eg, vg = manifold(GROUND, field_mt)
     excited, elabels, ee, ve = manifold(constants, field_mt)
     je = constants[0]
@@ -110,8 +125,12 @@ def propagate(rates, dose, solver='rate'):
     the population unchanged. Before its first photon the ion stays in its
     prepared basis state, so the first-event hazard is constant.
     """
+    if not np.isfinite(dose) or dose < 0 or not np.isfinite(rates).all() or np.any(rates < 0):
+        raise ValueError('fluence and transition rates must be finite and nonnegative')
     totals = rates.sum(axis=0)
     count_if_unchanged = dose * totals
+    if not np.isfinite(count_if_unchanged).all():
+        raise ValueError('fluence exceeds numerical range for photon counts')
     p_any = -np.expm1(-count_if_unchanged)
     generator = rates.copy()
     np.fill_diagonal(generator, 0)
@@ -125,7 +144,21 @@ def propagate(rates, dose, solver='rate'):
     augmented = np.zeros((n + 1, n + 1))
     augmented[:n, :n] = generator
     augmented[n, :n] = totals
-    evolution = expm(dose * augmented)
-    if not np.all(np.isfinite(evolution)) or not np.allclose(evolution[:n, :n].sum(axis=0), 1, atol=1e-10, rtol=0):
-        raise ValueError('fluence exceeds numerical range for population propagation')
-    return evolution[:n, :n], evolution[n, :n], p_any
+    # Keep the count accumulator small in the base exponential. Its norm can
+    # grow with fluence even when the populations have reached steady state.
+    doublings = ceil(log2(max(1., count_if_unchanged.max() / 32.)))
+    evolution = expm(ldexp(dose, -doublings) * augmented)
+    population, mean = evolution[:n, :n], evolution[n, :n]
+    for step in range(doublings + 1):
+        mass = population.sum(axis=0)
+        if (not np.allclose(mass, 1, atol=1e-10, rtol=0) or population.min() < -1e-12
+                or not np.all(np.isfinite(mean))):
+            raise ValueError('fluence exceeds numerical range for population propagation')
+        if step == doublings:
+            break
+        # Compose two equal exposures. Remove checked round-off before it is
+        # squared; the second half starts in the first half's final state.
+        population = population / mass
+        mean = mean + mean @ population
+        population = population @ population
+    return population, mean, p_any

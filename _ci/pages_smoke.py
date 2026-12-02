@@ -76,7 +76,8 @@ def check_workbench(page, base):
     for title in ("Theory", "Experiment", "Numerics"):
         expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
     expect(page.locator("#status")).to_contain_text("Illustrative Mg-25 session")
-    expect(page.locator("#calibrations tbody tr")).to_have_count(10)
+    expect(page.locator("#calibrations tbody tr")).to_have_count(11)
+    expect(page.locator("#constants")).to_contain_text("53.3 MHz")
     expect(page.locator("#scan tbody tr")).to_have_count(4)
     expect(page.locator("#sensitivity")).to_contain_text("/MHz")
     page.select_option("#beam", "red")

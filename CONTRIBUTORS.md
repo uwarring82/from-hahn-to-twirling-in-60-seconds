@@ -73,6 +73,8 @@ For the ²⁵Mg⁺ scattering benchmark, Claude (Claude Opus 5.5) proposed the r
 
 At U.W.’s request, OpenAI Codex built the research workbench, finite-field scattering calculation, calibration workflow and tests. The published example is illustrative. The review in [#20](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/20), drafted by Claude at U.W.’s request, supplied independent checks and a rate-equation calculation. OpenAI Codex implemented the depumping and first-event predictions, calibration budgets and audits, and reproduced the short- and long-pulse checks.
 
+The follow-up review in #20 identified the long-fluence conservation failure and proposed a D2 interval measurement. OpenAI Codex reproduced the failure, checked the revised solver against independent rate-equation integration and calculated the optical offsets at the session field.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:

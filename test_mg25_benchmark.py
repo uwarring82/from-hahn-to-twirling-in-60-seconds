@@ -175,14 +175,14 @@ def test_long_depumping_and_shot_forecasts(profile):
 
 
 def test_event_matching_differs_from_mean(profile):
-    out = benchmark.run(profile, match_event=.05)
+    out = benchmark.run(profile, match_event=.05, scan_scales=())
     for cases in out['beams'].values():
         pair = list(cases['profile'].values())
         assert sum(r['p_any'] for r in pair)/2 == pytest.approx(.05)
         assert sum(r['mean_photons'] for r in pair)/2 > .05
     profile['inputs']['red_polarisation']['value'] = [1, 0, 0]
     with pytest.raises(ValueError, match='unreachable'):
-        benchmark.run(profile, match_event=.5)
+        benchmark.run(profile, match_event=.5, scan_scales=())
 
 
 def test_audit_sequence_and_rounded_fractions(profile):
@@ -229,3 +229,48 @@ def test_hyperfine_override(profile):
                                       value={'A_D1': -102., 'A_D2': -18., 'B_D2': 24.})
     changed = benchmark.run(profile)['beams']['bdx']['pi_1pct']['b']
     assert changed['to_other_F'] > reference['to_other_F'] * 1.1
+
+
+def test_long_fluence_cli(tmp_path):
+    output = tmp_path / 'long-scan.json'
+    subprocess.run([sys.executable, str(ROOT/'mg25_benchmark.py'), str(RESEARCH/'example-profile.json'),
+                    '--scan-scale', '1e5', '--out', str(output)], check=True)
+    bdx, = json.loads(output.read_text())['calibration_scan']['bdx']
+    assert bdx['reference_fluence'] == pytest.approx(20000.)
+    # Independent implicit Radau integration of the population and count ODEs.
+    assert bdx['to_other_F'] == pytest.approx(.820461534, abs=1e-8)
+    assert bdx['mean_photons'] == pytest.approx(3543.280917, rel=1e-8)
+
+
+def test_long_fluence_reward_and_conservation():
+    # A slow irreversible 0→1 jump amid rapid elastic returns. At the final
+    # dose the population has relaxed while photons continue to accumulate.
+    jump = .0002
+    rates = np.array([[.9, 0.], [jump, .025]])
+    for dose in (14008., 20000., 1e7):
+        pop, mean, any_event = scattering.propagate(rates, dose)
+        transfer = -np.expm1(-dose*jump)
+        np.testing.assert_allclose(pop, [[np.exp(-dose*jump), 0.], [transfer, 1.]], atol=2e-13)
+        np.testing.assert_allclose(pop.sum(axis=0), 1., atol=1e-13, rtol=0)
+        expected = .025*dose + (.9+jump-.025)*transfer/jump
+        np.testing.assert_allclose(mean, [expected, .025*dose], rtol=2e-12)
+        np.testing.assert_allclose(any_event, -np.expm1(-dose*rates.sum(axis=0)))
+
+
+def test_d2_interval_record(profile):
+    assert benchmark.template('spectroscopy')['d2_pi_interval_MHz']['status'] == 'missing'
+    # Casimir interval E(3)-E(4) = -4 A - 4 B/5 for I=5/2, J=3/2.
+    assert scattering.d2_pi_interval(0.) == pytest.approx(-4*(-19.29) - .8*22)
+    prior = profile.pop('d2_pi_interval_MHz')
+    legacy = benchmark.run(profile)['d2_interval_check']
+    assert legacy['predicted_MHz'] == pytest.approx(53.273366)
+    assert legacy['measured_minus_predicted_MHz'] is None
+    profile['excited_hfs_MHz'] = dict(value={'A_D1': -102.87, 'A_D2': -18.74, 'B_D2': 24.54},
+                                      status='assumed', source='Hao abstract, comparison only')
+    profile['d2_pi_interval_MHz'] = dict(prior, value=50., status='measured', source='test scan',
+                                         uncertainty='1 MHz, illustrative')
+    assert benchmark.audit(profile)['d2_pi_interval_MHz'] == 'measured'
+    fitted = benchmark.run(profile)['d2_interval_check']
+    assert fitted['field_free_MHz'] == pytest.approx(55.328)
+    assert fitted['predicted_MHz'] == pytest.approx(49.079156)
+    assert fitted['measured_minus_predicted_MHz'] == pytest.approx(.920844)
