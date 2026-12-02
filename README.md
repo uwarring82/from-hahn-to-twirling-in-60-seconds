@@ -38,6 +38,8 @@ Single-NV sensing showed that randomising decoupling-block phases suppresses spu
 
 With Python 3.9 or later, NumPy and Matplotlib installed (`pip install -r requirements.txt`), run `python echo_twirl.py`. It prints five detuning points, checks the ideal limit, and regenerates the figure together with its data (`echo_twirl.csv`) and a metadata record (`echo_twirl.json`). `python -m pytest` checks every number quoted here against the model. The [perspective and experimental proposal](echo_twirl_perspective.md) gives the source-by-source platform comparison, readout statistics, and a follow-up test: add a transverse field and reverse the order of the two noncommuting evolutions. The order-sensitive signal is a prediction for a future experiment.
 
+**How are the two related?** To first order in T both keep only the group average of the Hamiltonian. At second order the twirl adds a dissipator and the echo adds an order-dependent commutator. The [derivation note](echo-twirl-relation.md) works this out with `python echo_twirl_relation.py`. The [lab notes](lab-notes/README.md) record the discussion behind it, the comparison of processing and sensing, and the choice of a Thue–Morse frame schedule (`python frame_schedule.py`).
+
 To reproduce the sensing note’s terminal-phase injection, run `python echo_twirl.py --analysis-phase 0.020 --no-figure --outdir build/phase20`. The argument is an additive phase in radians. To step the closing π-pulse axis, use `--mirror-phase 0.020` instead. Run `python sensing_pilot.py` for the [injection-free wait scan and shot budget](twirling-in-sensing.md#the-one-shift-bias-measurement). The [sensing note](twirling-in-sensing.md) gives the comparison with ordinary phase-cycled Ramsey and the counting thresholds.
 
 ### Save and share a simulation
@@ -54,6 +56,10 @@ The [simulation lab](simulator.html) runs locally in the browser. Download JSON 
 | [TEAM.md](TEAM.md) | Prediction exercise, reproducible commands and experimental tasks |
 | [Maintainer handoff](HANDOFF.md) | CI checks for the physics and Pages, followed by FAIR run metadata and release archiving |
 | `echo_twirl_perspective.md` | Perspective and experimental proposal (discussion draft) |
+| [echo-twirl-relation.md](echo-twirl-relation.md) | Derivation note: echo and twirl as Magnus and cumulant expansions of one group average, with a literature map |
+| `echo_twirl_relation.py`, `test_echo_twirl_relation.py` | Superoperator checks of the derivation note (NumPy only) |
+| `frame_schedule.py`, `test_frame_schedule.py` | Thue–Morse (Prouhet) frame schedules for one or more twirl types, with drift-cancellation and variance checks |
+| [lab-notes/](lab-notes/README.md) | Dated discussion records: who proposed what, what was checked or corrected, what remains open |
 | `echo_twirl.py` | Finite-pulse Bloch model; regenerates the three files below |
 | [sensing_pilot.py](sensing_pilot.py) | Forecast phase intercepts and slope uncertainties for the four-wait bias scan |
 | `echo_twirl.csv` | Predicted Bloch vectors versus detuning: echo, pooled twirl and both twirl branches |
