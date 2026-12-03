@@ -12,7 +12,7 @@ The follow-up review in [issue #5](https://github.com/uwarring82/from-hahn-to-tw
 
 For the [sensing review](twirling-in-sensing.md), Ulrich Warring posed the question. OpenAI Codex researched the cited work, drafted the analysis and checked the numerical examples against the repository model. Claude (Anthropic), at Warring’s request, reviewed commit `22ff29b`, derived the terminal-phase comparison and estimated the counting thresholds. Codex reproduced those calculations, checked the literature and added the phase parameter and regression tests. [Sensing review, issue #10](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/10)
 
-Ulrich Warring suggested introducing the two protocols through everyday experience. OpenAI Codex drafted the [skating-rink essay](centre-ice.md) and checked its readout probabilities against the model. Claude (Anthropic) reviewed the essay at Warring’s request. Codex revised the pulse description, the visibility assumption, the discussion of repeated errors and the closing analogy in response.
+Ulrich Warring suggested introducing the two protocols through everyday experience. OpenAI Codex drafted the [skating-rink essay](centre-ice.md) and checked its readout probabilities against the model. Claude (Anthropic) reviewed the essay at Warring’s request. Codex revised the pulse description, the visibility assumption, the discussion of repeated errors and the closing analogy in response. At Warring’s request, Codex later connected the microwave demonstration to the blinded two-probe proposal and refitted the synthetic example quoted in the essay.
 
 | | |
 |---|---|
