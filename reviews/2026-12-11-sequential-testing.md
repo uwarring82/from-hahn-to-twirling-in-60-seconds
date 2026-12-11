@@ -7,15 +7,15 @@
 ## Three questions to bring
 
 1. **What speed-up did the vapour-cell data deliver at 1–5 % error, and do the error rates hold under drift?** [2] quotes about 4 asymptotically and reports run-to-run parameter changes (App. E). *Matters because* at 5 % even an ideal Gaussian test gains only about 2.
-2. **How would you test with unknown nuisance parameters (gain, offset, drift) when stopping is allowed only after complete balanced blocks?** [2] names composite hypotheses as open (Sec. V.2, VII). *Matters because* this decides whether our Mg⁺ pilot can use a stopping rule at all.
+2. **How would you test with unknown nuisance parameters (gain, offset, drift) when stopping is allowed only after complete balanced blocks?** [2] names composite hypotheses as open (Sec. V B, VII). *Matters because* this decides whether our Mg⁺ pilot can use a stopping rule at all.
 3. **In change detection with correlated noise, when should adapting the measurement setting shorten the delay?** *Matters because* [`signals-in-darkness`](https://github.com/uwarring82/signals-in-darkness) found no consistent advantage ([ledger C30–C32](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/ledgers/status.yaml)); a theory would say whether we looked in the wrong regime.
 
 ## What the papers do
 
 A sequential probability ratio test accumulates the log-likelihood ratio of two models and stops when it leaves an interval set by the tolerated error rates. The duration is random; its mean is shorter than the fixed duration needed for the same errors.
 
-- **[1] Theory and simulation.** Continuously monitored Gaussian (optomechanical) systems, two fully specified hypotheses; the likelihood follows from Kalman-type filtering (Eqs. 28–36). Mean time saving: 4 in the limit of small error (Eq. 22; frequency example, Sec. 4.2), about 3 in the damping example; 3–4 overall (Sec. 5). Stopping times have long tails (Fig. 7), and a Gaussian approximation of the likelihood ratio fails badly for the damping case (Sec. 4.2).
-- **[2] Experiment.** ⁸⁷Rb vapour, two Larmor frequencies about 437 Hz apart. The sequential test reaches the target error sooner than the fixed-time one (Fig. 5); the factor 4.14 comes from asymptotic slopes in simulation (Fig. 9), and I found no measured factor. About 0.5 % of traces never stopped. Data and model diverge at long times, attributed to drift or unmodelled dynamics (Sec. V.2). Change detection (CUSUM) was also run: 4 false alarms in 200 runs.
+- **[1] Theory and simulation.** Continuously monitored Gaussian (optomechanical) systems, two fully specified hypotheses; the likelihood follows from Kalman-type filtering (Eqs. 28–36). Mean time saving: 4 in the limit of small error (Eq. 22; force example, Sec. 4.2 and Fig. 9), about 3 in the damping example; 3–4 overall (Sec. 5). Stopping times have long tails (Fig. 7), and a Gaussian approximation of the likelihood ratio fails badly for the damping case (Sec. 4.2).
+- **[2] Experiment.** ⁸⁷Rb vapour, two Larmor frequencies about 437 Hz apart. The sequential test reaches the target error sooner than the fixed-time one (Fig. 5); the factor 4.14 comes from asymptotic slopes in simulation (Fig. 9), and I found no measured factor. About 0.5 % of traces had not stopped when the 40 ms records ended and were left out of the averages. Data and model diverge at long times, attributed to drift or unmodelled dynamics (Sec. V B). Change detection (CUSUM) was also run: 4 false alarms in 200 runs.
 
 ## Where it touches the twirling project
 
@@ -35,3 +35,5 @@ Sequential detection is its core: Kullback–Leibler rates and a mixture likelih
 ## Sources and limits
 
 [1] Gasbarri et al., *Quantum* **8**, 1289 (2024), read as [arXiv:2307.14954v3](https://arxiv.org/abs/2307.14954v3). [2] Roda-Salichs et al., *Phys. Rev. Research* **8**, 033038 (2026), read as [arXiv:2509.16177v1](https://arxiv.org/abs/2509.16177v1); the journal version was not compared. Both were read through a Claude fetch helper; only the speed-up passages of [1] were checked against its PDF text, and section numbers for [2] are the helper's. Three models (GPT 6.2 Sol, 6.1 Sol, 6.1 Terra) answered questions 1–4 without access to the papers; they agree with the Test 1 estimate, which I recomputed.
+
+*Corrected 11 December 2026 after a Codex review against the arXiv texts (session science-crosslink-1211): the factor-4 example is force, not frequency, discrimination; undecided traces were cut off at 40 ms; section label V B.*
