@@ -68,6 +68,7 @@ The [simulation lab](simulator.html) runs locally in the browser. Download JSON 
 | `echo_twirl_relation.py`, `test_echo_twirl_relation.py` | Superoperator checks of the derivation note (NumPy only) |
 | `frame_schedule.py`, `test_frame_schedule.py` | Thue–Morse (Prouhet) frame schedules for two or more twirl types, with drift-cancellation and variance checks |
 | [lab-notes/](lab-notes/README.md) | Dated discussion records: who proposed what, what was checked or corrected, what remains open |
+| [reviews/](reviews/2026-12-11-sequential-testing.md) | Review note on sequential hypothesis testing: possible savings for the magnesium tests and overlap with Signals in Darkness (AI-written, not yet checked by a person) |
 | `echo_twirl.py` | Finite-pulse Bloch model; regenerates the three files below |
 | [sensing_pilot.py](sensing_pilot.py) | Forecast phase intercepts and slope uncertainties for the four-wait bias scan |
 | `echo_twirl.csv` | Predicted Bloch vectors versus detuning: echo, pooled twirl and both twirl branches |
@@ -79,6 +80,10 @@ The [simulation lab](simulator.html) runs locally in the browser. Download JSON 
 | `CHANGELOG.md`, `CONTRIBUTORS.md`, `REVIEW.md` | Version history, contributions including AI assistance, and the review record with the source-verification table |
 
 All numbers are model predictions with illustrative parameters. The repository contains no measured data.
+
+### Related project
+
+[Signals in Darkness](https://github.com/uwarring82/signals-in-darkness) asks how quickly a stream of single-shot quantum-clock readouts reveals that the noise has changed, and which operating point (where on the fringe to measure) detects it sooner. It shares this project's binary records, stopping rules, error rates and concern about drift. A [review note on sequential hypothesis testing](reviews/2026-12-11-sequential-testing.md) works out what that could mean for the two magnesium-ion tests here.
 
 ### Cite and reuse
 

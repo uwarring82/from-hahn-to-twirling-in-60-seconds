@@ -2,13 +2,13 @@
 
 *Review note · 11 December 2026 · for the seminar "How fast can we learn from a quantum system?" · written by Claude Sonnet 5.5 (session science-seqtest-1211), not yet checked by a person*
 
-**Bottom line.** Deciding when to stop from the data could roughly halve the shots for a yes/no version of our first ²⁵Mg⁺ test at 5 % error rates. The advertised factor of 4 is a small-error limit, and drift and systematics are the harder problem. `signals-in-darkness` already works in this territory.
+**Bottom line.** Deciding when to stop from the data could roughly halve the shots for a yes/no version of our first ²⁵Mg⁺ test at 5 % error rates. The advertised factor of 4 is a small-error limit, and drift and systematics are the harder problem. [`signals-in-darkness`](https://github.com/uwarring82/signals-in-darkness) already works in this territory.
 
 ## Three questions to bring
 
 1. **What speed-up did the vapour-cell data deliver at 1–5 % error, and do the error rates hold under drift?** [2] quotes about 4 asymptotically and reports run-to-run parameter changes (App. E). *Matters because* at 5 % even an ideal Gaussian test gains only about 2.
 2. **How would you test with unknown nuisance parameters (gain, offset, drift) when stopping is allowed only after complete balanced blocks?** [2] names composite hypotheses as open (Sec. V.2, VII). *Matters because* this decides whether our Mg⁺ pilot can use a stopping rule at all.
-3. **In change detection with correlated noise, when should adapting the measurement setting shorten the delay?** *Matters because* `signals-in-darkness` found no consistent advantage (ledger C30–C32); a theory would say whether we looked in the wrong regime.
+3. **In change detection with correlated noise, when should adapting the measurement setting shorten the delay?** *Matters because* [`signals-in-darkness`](https://github.com/uwarring82/signals-in-darkness) found no consistent advantage ([ledger C30–C32](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/ledgers/status.yaml)); a theory would say whether we looked in the wrong regime.
 
 ## What the papers do
 
@@ -30,7 +30,7 @@ Everything in this section is *inferred*; the experimental design is from [`twir
 
 ## Overlap with signals-in-darkness
 
-Sequential detection is its core: Kullback–Leibler rates and a mixture likelihood-ratio CUSUM on binary parity records, calibrated to false-alarm run length (`README.md`, `cards/v2.0-frozen.md`, `analysis/lib/sid_policies.py`). Both papers are already in `references/bibliography.bib`; `references/verification.md` records [1] as checked to identifier and abstract, [2] to identifier. Worth taking (*inferred*): the stopping-time distribution of [1] as a check on simulated delays; its warning about Gaussian likelihood approximations; [2] as an experimental CUSUM comparison. In return, the project has an unknown change time, a bank over unknown correlation times, and a choice of operating point.
+Sequential detection is its core: Kullback–Leibler rates and a mixture likelihood-ratio CUSUM on binary parity records, calibrated to false-alarm run length ([`README.md`](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/README.md), [`cards/v2.0-frozen.md`](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/cards/v2.0-frozen.md), [`analysis/lib/sid_policies.py`](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/analysis/lib/sid_policies.py)). Both papers are already in [`references/bibliography.bib`](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/references/bibliography.bib); [`references/verification.md`](https://github.com/uwarring82/signals-in-darkness/blob/c310f64/references/verification.md) records [1] as checked to identifier and abstract, [2] to identifier. Worth taking (*inferred*): the stopping-time distribution of [1] as a check on simulated delays; its warning about Gaussian likelihood approximations; [2] as an experimental CUSUM comparison. In return, the project has an unknown change time, a bank over unknown correlation times, and a choice of operating point.
 
 ## Sources and limits
 

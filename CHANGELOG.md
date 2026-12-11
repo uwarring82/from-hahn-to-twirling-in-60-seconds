@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Linked the related project [Signals in Darkness](https://github.com/uwarring82/signals-in-darkness) from the README, the CodeMeta record and the two magnesium tests, and added a [review note on sequential hypothesis testing](reviews/2026-12-11-sequential-testing.md).
+
 - Stabilised long-fluence depumping scans and added the D2 π-to-cycling frequency interval to the per-session calibration record and workbench.
 
 - Added twelve-state optical pumping, first-event probability matching, local field and detuning sensitivities, depumping calibration budgets and sequence-specific session audits to the [magnesium workbench](research/index.html).
