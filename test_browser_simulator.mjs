@@ -29,6 +29,16 @@ test('all 101 detunings and 12 spin components match the published Python CSV', 
   assert.equal(csv(result).trim().split('\n').length, 102);
 });
 
+test('Group I follows the Gaussian Ramsey envelope at both teaching settings', () => {
+  for (const jitter_hz of [100, 600]) {
+    const p = { ...DEFAULT, jitter_hz };
+    const sigma = 2 * Math.PI * jitter_hz * p.wait_us * 1e-6;
+    const envelope = (p.contrast_pct / 100) * Math.exp(-0.5 * sigma ** 2);
+    const { rows } = simulate('sweep', p);
+    for (const row of rows) close(Math.hypot(row[7], row[8]), envelope, 1e-12);
+  }
+});
+
 test('both drive signs, finite pulses, asymmetric shots and nonzero phases follow Python', () => {
   const p = {
     ...DEFAULT,

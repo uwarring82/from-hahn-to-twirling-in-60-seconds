@@ -1,10 +1,10 @@
 // MIT. The diagram, table and cursor inspect the current finite-pulse sweep.
 // Projection columns are the same ones used for the sweep chart and CSV.
 const series = [
-  { id: 'i', name: 'Branch I', col: 7, mark: '▲', colour: '#9de2b2', dash: '' },
-  { id: 'x', name: 'Branch X', col: 10, mark: '■', colour: '#ffad7e', dash: '12 5' },
+  { id: 'i', name: 'Group I', col: 7, mark: '▲', colour: '#9de2b2', dash: '' },
+  { id: 'x', name: 'Group X', col: 10, mark: '■', colour: '#ffad7e', dash: '12 5' },
   { id: 'echo', name: 'Hahn echo', col: 1, mark: '◆', colour: '#a6cafe', dash: '6 4' },
-  { id: 'pooled', name: 'Pooled twirl', col: 4, mark: '●', colour: '#ffda7a', dash: '2 4' },
+  { id: 'pooled', name: 'Average', col: 4, mark: '●', colour: '#ffda7a', dash: '2 4' },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -53,28 +53,66 @@ function arrow({ id, mark, colour, x, y }) {
 }
 
 function describe(index, row) {
+  const size = (col) => Math.hypot(row[col], row[col + 1]);
+  const average = size(4),
+    echo = size(1);
   if (!sort.checked) {
-    if (index === 100 && row[4] < -0.8 && row[1] > 0.8)
-      return 'The average points left and the echo points right. Sort the shots to see which way I and X point.';
-    return 'The twirl averages the two groups equally. The echo flips the spin halfway through each shot. Compare the arrow lengths.';
+    if (index === 50 && average < echo / 4)
+      return 'Predict first. Are both groups weak, or do two strong arrows cancel? The Hahn echo runs separately with a flip halfway through.';
+    return 'Predict before sorting. Which way will each group point? Compare the average with the separate Hahn echo.';
   }
-  const [ix, iy, , xx, xy] = row.slice(7);
-  if (index === 50 && iy > 0.8 && xy < -0.8)
-    return 'Branch I points up and branch X points down. Their average lies midway between the tips. Try a half turn next.';
-  if (index === 100 && Math.max(ix, xx) < -0.8 && row[1] > 0.8)
-    return 'Both groups now point left. The pooled signal has returned, while the echo still points right.';
-  if (
-    index === 0 &&
-    Math.min(ix, xx, row[1]) > 0.8 &&
-    Math.max(Math.abs(iy), Math.abs(xy), Math.abs(row[2])) < 0.1
-  )
-    return 'The arrows point right. Move to a quarter turn to compare the two groups again.';
-  return 'I waits freely. X uses a flip at each end of the wait. The pooled tip sits halfway between the two tips.';
+  // Compare the projected lengths actually displayed, including pulse errors.
+  const i = size(7),
+    x = size(10);
+  if (index === 50 && average < Math.min(i, x) / 4) {
+    if (Math.max(i, x) < echo * 0.9)
+      return 'Why is the echo longer? Sorting leaves each shot’s frequency offset unknown. The echo’s halfway flip largely cancels its effect.';
+    if (row[8] > Math.abs(row[7]) && -row[11] > Math.abs(row[10]))
+      return 'Group I points up and group X points down. Their average nearly vanishes. Try a half turn next.';
+    return 'The two groups point in nearly opposite directions. The average lies halfway between their tips.';
+  }
+  if (index === 100 && row[7] < -i / 2 && row[10] < -x / 2 && row[1] > echo / 2)
+    return 'Both groups point left and the echo points right. What if the frequency varies more between shots?';
+  if (index === 0 && row[7] > i * 0.95 && row[10] > x * 0.95 && row[1] > echo * 0.95)
+    return 'The arrows point right. Move to a quarter turn to compare the groups again.';
+  return 'The average sits halfway between the tips of the two groups. The echo uses a separate flip halfway through its wait.';
+}
+
+function setupPredictions() {
+  const table = $('recovery').querySelector('table');
+  const controls = table.querySelectorAll('td[data-answer]');
+  const check = $('check-prediction');
+  function reveal(show) {
+    const feedback = [];
+    $('recovery-answer').hidden = !show;
+    check.setAttribute('aria-expanded', show);
+    check.textContent = show ? 'Hide answers' : 'Compare predictions';
+    for (const cell of controls) {
+      const expected = cell.dataset.answer;
+      const choice = cell.querySelector('select').value;
+      const message = choice === expected ? 'Correct' : 'Model says ' + expected.toLowerCase();
+      cell.querySelector('span').textContent = show ? message : '';
+      if (show) feedback.push(cell.querySelector('select').getAttribute('aria-label') + ', ' + message);
+    }
+    $('recovery-status').textContent = feedback.join('. ');
+  }
+  for (const cell of controls) {
+    const select = document.createElement('select');
+    const cause = cell.parentElement.cells[0].textContent;
+    const method = table.tHead.rows[0].cells[cell.cellIndex].textContent;
+    select.setAttribute('aria-label', method + ' · ' + cause);
+    select.add(new Option('?', ''));
+    for (const choice of ['Yes', 'No']) select.add(new Option(choice, choice));
+    select.addEventListener('change', () => reveal(false));
+    cell.append(select, document.createElement('span'));
+  }
+  check.addEventListener('click', () => reveal($('recovery-answer').hidden));
 }
 
 export function updateProbe(result) {
   const index = slider.valueAsNumber;
   const row = result.rows[index];
+  $('jitter-step').hidden = !sort.checked;
   const visible = sort.checked ? series : series.slice(2);
   const values = visible.map((s) => ({ ...s, x: row[s.col] * 113, y: -row[s.col + 1] * 113 }));
   const vectors = $('vectors');
@@ -120,6 +158,7 @@ export function updateProbe(result) {
 }
 
 export function setupProbe(update) {
+  setupPredictions();
   for (let angle = 0; angle < 360; angle += 5)
     $('ticks').append(
       shape('line', {

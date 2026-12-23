@@ -2,11 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#193a34" /><title>Simulation lab · Hahn &amp; Twirl</title>
+    <meta name="theme-color" content="#193a34" /><title>Where did the spin signal go? · Hahn &amp; Twirl</title>
     <link rel="stylesheet" href="simulator/styles.css" />
   </head>
   <body>
-    <a class="skip" href="#mode">Skip to experiment settings</a>
+    <a class="skip" href="#probe-title">Skip to spin readout</a>
     <header class="mast">
       <nav class="wrap" aria-label="Lab">
         <a class="brand" href="./"><span class="brandmark" aria-hidden="true">∿</span> Hahn &amp; Twirl</a>
@@ -22,8 +22,8 @@
     <main class="wrap">
       <div class="intro">
         <h1 id="question">Where did the spin signal go?</h1>
-        <p id="prompt">Start with the spin pointing right (+X). Let it turn freely (I) or flip it before and after the wait (X).
-          <strong>What does sorting the shots reveal?</strong></p>
+        <p id="prompt">The spin starts pointing right (+X). <strong>Group I</strong> turns freely.
+          <strong>Group X</strong> gets a flip before and after the wait. Each group counts equally in the average.</p>
         <p id="other-prompt" hidden></p>
       </div>
       <p id="file-error" class="message" role="status" hidden></p>
@@ -58,8 +58,8 @@
         </div>
         <div class="probe">
           <div class="probe-head">
-            <h2 id="probe-title">Spin readout</h2>
-            <label class="sort"><input type="checkbox" id="sort-branches" /> Sort by sequence</label>
+            <h2 id="probe-title" tabindex="-1">Spin readout</h2>
+            <label class="sort"><input type="checkbox" id="sort-branches" aria-describedby="observation" /> Show both groups</label>
           </div>
           <p id="observation"></p>
           <div class="probe-table" role="region" aria-label="Spin readout at the selected detuning" tabindex="0">
@@ -79,6 +79,10 @@
             <button type="button" data-index="50">¼ turn</button>
             <button type="button" data-index="100">½ turn</button>
           </div>
+          <div class="jitter-step" id="jitter-step" hidden>
+            <span id="jitter-now">Frequency jitter <b id="jitter-value"></b></span>
+            <button type="button" class="button secondary" id="toggle-jitter" aria-describedby="jitter-now"></button>
+          </div>
           <p class="sr" id="probe-hint">Use the arrow keys to inspect the sweep. The table gives X, Y and contrast.</p>
           <p class="sr" id="probe-status" role="status" aria-atomic="true"></p>
         </div>
@@ -88,10 +92,11 @@
           <summary>How to read the arrows</summary>
           <p>Each arrow shows a mean spin projected onto the X–Y plane. Right is +X and up is +Y.
             The tip marks the mean, even when the arrow is too short to see. The outer circle is unit contrast.
-            Arrows in the same direction can overlap.</p>
-          <p><b>I</b> lets the spin turn freely. <b>X</b> brackets the wait with two π pulses.
-            The <b>twirl</b> averages the two arrows with equal weight. It can give a short arrow even if both groups have long arrows.
-            The length of the average is the pooled transverse contrast √(X² + Y²). Try a half turn. Which way does the average point?</p>
+            Arrows in the same direction can overlap. A spin can also tilt out of this plane.
+            The numerical results include that third component, Z.</p>
+          <p>Physicists call the two groups <b>branches</b>. Group I waits freely.
+            Group X has a π pulse at each end of the wait. The <b>twirl</b> averages the two arrows with equal weight.
+            Its transverse contrast is the length of the average, √(X² + Y²). Two long arrows can average to a very short one.</p>
           <p>The <b>Hahn echo</b> flips the spin halfway through each shot to unwind a steady frequency offset.
             A final pulse restores the frame. All three sequences start along +X.</p>
         </details>
@@ -100,11 +105,42 @@
           <p>Detuning <i>f</i> is the frequency offset from resonance. The marked turns use the free wait
             <i>T</i> alone, with phase 2π<i>fT</i>. Ideal I and X turn by opposite angles.
             At a quarter turn their average vanishes. Finite pulses, guard gaps and phase errors can move the minimum.</p>
+          <p><b>Jitter</b> is the standard deviation of a random frequency offset. The offset varies between shots
+            and stays fixed within each shot. The group label carries no information about that offset.
+            The separate Hahn echo largely cancels its effect. Visibility scales every arrow equally.</p>
+          <p>The model omits faster noise within a shot and entanglement with an environment.
+            This comparison shows ensemble dephasing and refocusing. It cannot establish irreversible decoherence.</p>
           <p id="noise"></p>
           <p id="component-noise"></p>
           <p>Try reversing the <a href="#closing">closing pulse</a> and rerun. How much does the predicted quarter-turn contrast change?
             Compare the <a href="echo_twirl_perspective.html">model assumptions</a> and
             <a href="echo-twirl-relation.html">derivation</a> or open the <a href="twirling-in-sensing.html">sensing note</a>.</p>
+        </details>
+        <details id="recovery">
+          <summary>What can recover the signal?</summary>
+          <p>Make a prediction for each cause. Can sorting by group reveal the missing signal?
+            Could a separate Hahn echo prevent the loss? Use the example with a 200 µs wait at ¼ turn.</p>
+          <div class="probe-table" role="region" aria-label="Prediction choices" tabindex="0">
+            <table>
+              <caption class="sr">Predict what sorting and an echo can recover</caption>
+              <thead><tr><th scope="col">Cause</th><th scope="col">Sorting</th><th scope="col">Echo</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Opposite group directions</th><td data-answer="Yes"></td><td>Separate run</td></tr>
+                <tr><th scope="row">Frequency jitter between shots</th><td data-answer="No"></td><td data-answer="Yes"></td></tr>
+                <tr><th scope="row">95% visibility</th><td data-answer="No"></td><td data-answer="No"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="button primary" id="check-prediction" aria-expanded="false"
+            aria-controls="recovery-answer">Compare predictions</button>
+          <span class="sr" id="recovery-status" role="status"></span>
+          <div id="recovery-answer" hidden>
+            <p><b>Opposite directions.</b> Sorting reveals both group arrows. The echo runs separately,
+              so it never combines those two groups.</p>
+            <p><b>Frequency jitter.</b> Sorting leaves the spread of frequencies within each group.
+              The echo largely cancels the effect of an offset that stays fixed throughout a shot.</p>
+            <p><b>Visibility.</b> Neither method undoes the common scale factor of 0.95 in this example.</p>
+          </div>
         </details>
         <a href="#plot-title">Inspect the sweep ↓</a>
       </div>
@@ -127,7 +163,7 @@
               ></div
             >
             <p id="chart-help" hidden>Tap the plot or <a href="#probe-index">move the slider</a> to inspect a point.
-              <a href="#sort-branches">Show or hide I and X</a>.</p>
+              <a href="#sort-branches">Show or hide both groups</a>.</p>
             <div class="plot-frame"
               ><svg id="chart" role="img" aria-labelledby="chart-description" viewBox="0 0 760 280"></svg
             ></div>

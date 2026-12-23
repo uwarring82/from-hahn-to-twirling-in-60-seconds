@@ -40,6 +40,8 @@ const titles = {
   phases: 'Phase injection response',
 };
 const question = $('question').textContent;
+const skip = document.querySelector('.skip');
+const alternateJitter = (hz) => (hz === 600 ? DEFAULT.jitter_hz : 600);
 let probe;
 const requestedRun = new URL(location.href).searchParams.get('run');
 let openedSource = null;
@@ -198,11 +200,17 @@ function displayMode(mode) {
   const sweep = mode === 'sweep';
   for (const id of ['experiment', 'reading', 'chart-help']) $(id).hidden = !sweep;
   $('question').textContent = sweep ? question : MODES[mode];
+  document.title = $('question').textContent + ' · Hahn & Twirl';
+  skip.href = sweep && result ? '#probe-title' : '#plot-title';
+  skip.textContent = sweep && result ? 'Skip to spin readout' : 'Skip to results';
   $('prompt').hidden = !sweep;
   $('other-prompt').hidden = sweep;
   $('other-prompt').textContent = help[mode];
   if (sweep && result) {
     probe = updateProbe(result);
+    const hz = current.settings.jitter_hz;
+    $('jitter-value').textContent = hz + ' Hz';
+    $('toggle-jitter').textContent = 'Try ' + alternateJitter(hz) + ' Hz at ¼ turn';
     shotNoise(result, current.settings);
   }
 }
@@ -276,7 +284,7 @@ function render() {
 function markDirty(value) {
   dirty = value;
   $('pending').hidden = !value || !result;
-  for (const id of ['json', 'csv', 'repo-save', 'view', 'counts-csv', 'reps-csv'])
+  for (const id of ['json', 'csv', 'repo-save', 'view', 'counts-csv', 'reps-csv', 'toggle-jitter'])
     $(id).disabled = value;
   if (value) {
     $('status').textContent = 'Settings changed. Run to update the results.';
@@ -537,10 +545,22 @@ $('parameters').addEventListener(
   },
   true,
 );
+$('toggle-jitter').addEventListener('click', async () => {
+  if (dirty || current.mode !== 'sweep') return;
+  $('jitter_hz').value = alternateJitter(current.settings.jitter_hz);
+  resetProbe(true);
+  await runFromForm();
+  if (!dirty) {
+    $('toggle-jitter').focus({ preventScroll: true });
+    $('experiment').scrollIntoView({ block: 'nearest' });
+  }
+});
 $('parameters').addEventListener('submit', async (e) => {
   e.preventDefault();
   await runFromForm();
-  if (!dirty && matchMedia('(max-width:760px)').matches) $('plot-title').focus();
+  if (!dirty && matchMedia('(max-width:760px)').matches) {
+    $(current.mode === 'sweep' ? 'probe-title' : 'plot-title').focus();
+  }
 });
 $('mode').addEventListener('change', () => {
   if ($('mode').value === 'sampled' && Number($('shots').value) === DEFAULT.shots)
@@ -648,7 +668,7 @@ async function library() {
       try {
         btn.disabled = true;
         await openShared(filename);
-        $('plot-title').focus();
+        $(current?.mode === 'sweep' && result ? 'probe-title' : 'plot-title').focus();
       } catch (e) {
         message('save-status', 'Could not open ' + filename + '. ' + e.message);
       } finally {

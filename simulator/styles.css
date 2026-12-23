@@ -639,6 +639,44 @@ dialog textarea {
   border: 2px solid #1c6455;
   font-weight: 700;
 }
+#probe-title:focus { outline: 2px solid var(--green); outline-offset: 3px; }
+#probe-title { scroll-margin-top: min(36vh, 19rem); }
+.jitter-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: .92rem;
+}
+.jitter-step b { margin-left: .3em; font-family: var(--mono); color: var(--green); }
+#toggle-jitter { border-color: var(--green); color: var(--green); min-height: 42px; }
+#recovery table {
+  font: .94rem/1.35 var(--sans);
+  color: var(--ink);
+  max-width: 42rem;
+}
+#recovery :is(th,td) {
+  position: static;
+  white-space: normal;
+  text-align: center;
+  padding: 8px 4px;
+}
+#recovery th:first-child { text-align: left; }
+#recovery tbody th { background: none; font-weight: 500; }
+#recovery select { min-width: 4.5rem; min-height: 42px; padding: 5px; }
+#recovery td span { display: block; font-size: .86rem; font-weight: 600; }
+#recovery td span:empty { display: none; }
+#recovery-answer { margin-top: 12px; }
+@media (max-width: 460px) {
+  .jitter-step { margin-top: 8px; padding-top: 7px; font-size: .86rem; }
+  #toggle-jitter { font-size: .84rem; padding: 6px 9px; }
+  #recovery table { font-size: .87rem; }
+  #recovery :is(th,td) { padding: 7px 3px; }
+}
 .reading {
   display: flex;
   gap: 12px 30px;
