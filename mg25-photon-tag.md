@@ -17,7 +17,7 @@ Try to predict before reading on: can this ever prove that a *BDx* photon was sc
 
 ## Names and states
 
-|F,m⟩ names a ground state of ²⁵Mg⁺: F is the total angular momentum (2 or 3), m its part along the magnetic field. A **π pulse** swaps two states. A **π/2 pulse** turns one state into an equal superposition of two. **σ⁺** light raises m by one when it is absorbed. **Γ** is the natural width of the optical line, here 41.8 MHz.
+\|F,m⟩ names a ground state of ²⁵Mg⁺: F is the total angular momentum (2 or 3), m its part along the magnetic field. A **π pulse** swaps two states. A **π/2 pulse** turns one state into an equal superposition of two. **σ⁺** light raises m by one when it is absorbed. **Γ** is the natural width of the optical line, here 41.8 MHz.
 
 | Here | Transition | Role |
 |---|---|---|

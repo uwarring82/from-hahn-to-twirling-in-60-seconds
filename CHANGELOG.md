@@ -10,7 +10,7 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 - Added a design study, [Which light did the ion scatter?](mg25-photon-tag.md), with `mg25_photon_tag.py` and `test_mg25_photon_tag.py`. A superposition of \|3,+3⟩ and \|2,0⟩, an echo and two readout windows record both the lost phase and the landing place of one ion. In the model, with assumed errors and photons in 5% of the shots, "dark twice" was a D1 photon in 63% of cases. A BDx photon cannot be certified in a single shot. These are predictions, not measurements.
 
-- Escaped the vertical bars of state names in the magnesium pages. The website had shown some of these paragraphs as tables.
+- Escaped the vertical bars in the magnesium pages, the echo–twirl relation and the sensing note. The website had shown some of these paragraphs as tables.
 
 - Stabilised long-fluence depumping scans and added the D2 π-to-cycling frequency interval to the per-session calibration record and workbench.
 
