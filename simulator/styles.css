@@ -740,6 +740,7 @@ summary, .text-btn { min-height: 26px; }
     grid-template-columns: minmax(0, 1fr);
   }
   .intro { margin: 17px 0; }
+  .intro + .field-note { margin: -10px 0 10px; }
   .intro p { font-size: 1rem; line-height: 1.45; }
   .navlinks {
     width: 100%;

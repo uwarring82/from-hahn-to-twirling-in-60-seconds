@@ -22,10 +22,11 @@
     <main class="wrap">
       <div class="intro">
         <h1 id="question">Where did the spin signal go?</h1>
-        <p id="prompt">The spin starts pointing right (+X). <strong>Group I</strong> turns freely.
-          <strong>Group X</strong> gets a flip before and after the wait. Each group counts equally in the average.</p>
+        <p id="prompt">The spin starts pointing right (+X). In <strong>group I</strong> it turns freely during the wait.
+          In <strong>group X</strong> we flip it just before and after the wait. Both groups count equally.</p>
         <p id="other-prompt" hidden></p>
       </div>
+      <p class="field-note"><strong>AI-assisted work: model predictions, not measurements, not yet reviewed by a person.</strong></p>
       <p id="file-error" class="message" role="status" hidden></p>
       <noscript>Enable JavaScript to run the simulator or read the <a href="./">illustrated overview</a>
         and <a href="echo_twirl.csv">reference predictions</a>.</noscript>
@@ -79,6 +80,8 @@
             <button type="button" data-index="50">¼ turn</button>
             <button type="button" data-index="100">½ turn</button>
           </div>
+          <p class="field-note">A shot is one run ending in a spin measurement. Detuning is the frequency offset from resonance.
+            Contrast is the mean arrow's length in the X–Y plane.</p>
           <div class="jitter-step" id="jitter-step" hidden>
             <span id="jitter-now">Frequency jitter <b id="jitter-value"></b></span>
             <button type="button" class="button secondary" id="toggle-jitter" aria-describedby="jitter-now"></button>
@@ -143,6 +146,10 @@
           </div>
         </details>
         <a href="#plot-title">Inspect the sweep ↓</a>
+        <p>Compare the <a href="https://uwarring82.github.io/clos-2016-lab/">thermalization lab</a>:
+          a fading spin signal alone does not tell you why it faded
+          (<a href="https://doi.org/10.1103/PhysRevLett.112.113003">Clos et al., Phys. Rev. Lett. 112, 113003 (2014)</a>;
+          <a href="https://doi.org/10.1103/PhysRevLett.117.170401">117, 170401 (2016)</a>).</p>
       </div>
       <p id="pending" class="message" hidden>These predictions belong to the previous run. <a href="#mode">Review your settings</a> and run again.</p>
       <p class="message" id="probe-warning" hidden></p>
