@@ -4,6 +4,8 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 ## Unreleased (0.3.0-dev.1)
 
+- Added a [first experiment](simulator.html) with keyboard and touch inspection of the sweep. Readers can predict the two group signals, reveal them and compare sorting with a Hahn echo at 100 and 600 Hz jitter. [Review #25](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/25) prompted the jitter comparison, self-test and focus improvements. New sweeps open in contrast. Saved sweeps retain their recorded readout. The spin model and run format are unchanged.
+
 - Linked the related project [Signals in Darkness](https://github.com/uwarring82/signals-in-darkness) from the README, the CodeMeta record and the two magnesium tests, and added a [review note on sequential hypothesis testing](reviews/2026-12-11-sequential-testing.md).
 
 - Stabilised long-fluence depumping scans and added the D2 π-to-cycling frequency interval to the per-session calibration record and workbench.

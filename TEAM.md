@@ -2,12 +2,16 @@
 
 **At 1.25 kHz, sweeping the analysis phase gives almost no fringe in the pooled shots. Has the ion lost its coherence?** Prepare a spin along +X, allow 200 µs of free evolution and log one bit per shot. A fair coin selects ordinary Ramsey (I) or Ramsey bracketed by π pulses (X). Predict what happens to the fringe when you sort by the bit. Which analysis phase would you measure first? [Post a prediction or sketch in issue #2](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/2).
 
+[Test your prediction in the simulator](https://uwarring82.github.io/from-hahn-to-twirling-in-60-seconds/simulator.html). Select **Show both groups** at ¼ turn, then try ½ turn. Now let the frequency vary more from shot to shot. Will the I/X bit still tell you enough to recover the full signal? Try **600 Hz** and compare the groups with the separate Hahn echo.
+
 <details>
 <summary>Compare your prediction with the finite-pulse model</summary>
 
 ![Simulated transverse contrast and signed Y quadrature by branch and after pooling](echo_twirl.svg)
 
 With ideal pulses, branch X is Ramsey at −δ. Both branches have the same X quadrature, cos(δT), and opposite Y quadratures, ±sin(δT). At the ideal null δT = π/2, sorting by the frame bit reveals opposite Y signals. The finite-pulse prediction for that measurement is **P(+Y &#124; I) − P(+Y &#124; X) = 0.941 ± 0.008**, with one projection-noise standard error for 1,000 shots per branch. Each branch has about 94% transverse contrast. Their equal-weight average has contrast 0.0025. The 0.474 probability difference between echo and pooled X is a control for refocusing.
+
+At 600 Hz rms jitter the two groups retain about 71% contrast and the echo about 95%. The bit records which pulses were applied. The frequency offset remains unknown within each group. An echo can largely cancel that offset because it stays constant during each shot. [Numerical check and model limits](lab-notes/2026-12-23-first-experiment.md)
 
 </details>
 
