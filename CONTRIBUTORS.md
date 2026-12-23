@@ -75,6 +75,8 @@ At U.W.’s request, OpenAI Codex built the research workbench, finite-field sca
 
 The follow-up review in #20 identified the long-fluence conservation failure and proposed a D2 interval measurement. OpenAI Codex reproduced the failure, checked the revised solver against independent rate-equation integration and calculated the optical offsets at the session field.
 
+Ulrich Warring proposed comparing the entry to the simulator with the Clos 2016 lab. OpenAI Codex drafted the [design comparison](lab-notes/2026-12-23-first-experiment.md), implemented the interactive spin diagram and sweep cursor, and added browser checks. The teaching sequence awaits feedback from students and researchers.
+
 ### Suggested disclosure
 
 If material from this repository enters a manuscript, a statement along these lines covers the assistance recorded here:

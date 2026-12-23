@@ -14,6 +14,7 @@ import { comparePredictions } from './replay.js';
 import { SAMPLER } from './sampling-config.js';
 import { readSampling, setSampling, samplingReport, syntheticCsv } from './sampling-ui.js';
 import { paintChart } from './chart.js';
+import { setupProbe, updateProbe, resetProbe, shotNoise } from './probe.js';
 
 const $ = (id) => document.getElementById(id);
 const REPO = 'https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds';
@@ -27,7 +28,8 @@ const starters = [
 ];
 const help = {
   sampled: 'Draw binary single-ion outcomes at four waits. Both methods share each block detuning.',
-  sweep: 'Scan 101 detunings from zero to half a turn.',
+  sweep:
+    'Detuning sets how far the drive is from resonance. The scan covers 101 offsets from zero to half a turn.',
   waits: 'Compare 100, 200, 400 and 800 µs waits near mid-fringe.',
   phases: 'Step the selected phase from −50 to +50 mrad around its setting.',
 };
@@ -37,6 +39,8 @@ const titles = {
   waits: 'Phase across waiting times',
   phases: 'Phase injection response',
 };
+const question = $('question').textContent;
+let probe;
 const requestedRun = new URL(location.href).searchParams.get('run');
 let openedSource = null;
 let current,
@@ -152,9 +156,13 @@ function metrics() {
     ];
   if (current.mode === 'sweep')
     return [
-      metric('Nominal null', format(s.nominal_hz / 1000), 'kHz'),
-      metric('Tagged Y at null', format(s.tagged_difference, 4)),
-      metric('Echo X at null', format(s.echo_x, 4)),
+      metric('Nominal ¼ turn', Number(s.nominal_hz.toPrecision(6)), 'Hz'),
+      metric(
+        'Tagged Y at ¼ turn',
+        format(s.tagged_difference, 4),
+        '± ' + format(s.tagged_se, 4) + ' (1 SE)',
+      ),
+      metric('Echo X at ¼ turn', format(s.echo_x, 4)),
     ];
   if (current.mode === 'waits')
     return [
@@ -173,9 +181,33 @@ function metrics() {
   ];
 }
 function chart() {
-  if (result) paintChart($('chart'), $('legend'), current, result);
+  if (!result) return;
+  paintChart($('chart'), $('legend'), current, result, probe, (index) => {
+    $('probe-index').value = index;
+    inspectPoint();
+  });
+}
+
+function inspectPoint() {
+  if (!result || current.mode !== 'sweep') return;
+  probe = updateProbe(result);
+  chart();
+}
+
+function displayMode(mode) {
+  const sweep = mode === 'sweep';
+  for (const id of ['experiment', 'reading', 'chart-help']) $(id).hidden = !sweep;
+  $('question').textContent = sweep ? question : MODES[mode];
+  $('prompt').hidden = !sweep;
+  $('other-prompt').hidden = sweep;
+  $('other-prompt').textContent = help[mode];
+  if (sweep && result) {
+    probe = updateProbe(result);
+    shotNoise(result, current.settings);
+  }
 }
 function render() {
+  displayMode(current.mode);
   const sampled = current.mode === 'sampled';
   $('plot-kind').textContent = sampled
     ? 'Synthetic model output · seed ' + current.sampling.seed
@@ -227,10 +259,12 @@ function render() {
   $('readings').replaceChildren(header, body);
   const p = current.settings,
     maxWait = current.mode === 'waits' || sampled ? 800 : p.wait_us;
-  $('status').textContent =
-    2 * Math.PI * p.jitter_hz * ((maxWait + 2 * p.gap_us) * 1e-6 + 1 / (p.rabi_khz * 1000)) > 4
-      ? 'High jitter × duration. Check quadrature convergence before using these predictions.'
-      : 'Run complete · 24-node jitter average';
+  const highJitter =
+    2 * Math.PI * p.jitter_hz * ((maxWait + 2 * p.gap_us) * 1e-6 + 1 / (p.rabi_khz * 1000)) > 4;
+  $('status').textContent = highJitter
+    ? 'High jitter × duration. Check quadrature convergence before using these predictions.'
+    : 'Run complete · 24-node jitter average';
+  message('probe-warning', highJitter && current.mode === 'sweep' ? $('status').textContent : '');
   if (sampled) $('status').textContent += ' · Synthetic counts';
   if (
     (current.mode === 'waits' || sampled) &&
@@ -241,6 +275,7 @@ function render() {
 }
 function markDirty(value) {
   dirty = value;
+  $('pending').hidden = !value || !result;
   for (const id of ['json', 'csv', 'repo-save', 'view', 'counts-csv', 'reps-csv'])
     $(id).disabled = value;
   if (value) {
@@ -293,7 +328,7 @@ async function openRecord(data, filename = null) {
   markDirty(true);
   setSampling(next.sampling);
   openedSource = data;
-  current = next;
+  // Keep the displayed sweep and its cursor paired while a worker finishes.
   idSuffix = suffix();
   setValues(next.settings);
   $('mode').value = next.mode;
@@ -335,7 +370,13 @@ async function openRecord(data, filename = null) {
     if (ticket !== loadSequence) return;
   } catch (e) {
     if (ticket !== loadSequence) return;
+    current = next;
     result = undefined;
+    message('probe-warning', '');
+    displayMode(next.mode);
+    $('experiment').hidden = true;
+    $('reading').hidden = true;
+    $('chart-help').hidden = true;
     $('sample-report').hidden = true;
     markDirty(true);
     $('plot-title').textContent = titles[next.mode];
@@ -348,7 +389,9 @@ async function openRecord(data, filename = null) {
       'Recomputation unavailable. The original predictions are available in the recorded JSON.';
     return;
   }
+  current = next;
   result = computed;
+  if (next.mode === 'sweep') resetProbe(true);
   markDirty(false);
   render();
   $('status').textContent += ' · Opened ' + next.name;
@@ -444,7 +487,9 @@ function save(kind) {
     if (kind === 'repo') {
       const calibration = data.sampling?.calibration;
       if (calibration && (!calibration.window_us || !calibration.reuse_terms))
-        throw Error('Add the detection window and histogram reuse terms, then run again before sharing.');
+        throw Error(
+          'Add the detection window and histogram reuse terms, then run again before sharing.',
+        );
       const json = JSON.stringify(data, null, 2) + '\n',
         url = new URL(REPO + '/new/main/runs');
       url.searchParams.set('filename', file + '.json');
@@ -475,6 +520,7 @@ for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
   $(k).min = lo;
   $(k).max = hi;
 }
+setupProbe(inspectPoint);
 setValues(DEFAULT);
 setSampling();
 configure('sweep');
@@ -494,8 +540,7 @@ $('parameters').addEventListener(
 $('parameters').addEventListener('submit', async (e) => {
   e.preventDefault();
   await runFromForm();
-  if (!dirty && matchMedia('(max-width:680px)').matches)
-    $('plot-title').scrollIntoView({ block: 'start' });
+  if (!dirty && matchMedia('(max-width:760px)').matches) $('plot-title').focus();
 });
 $('mode').addEventListener('change', () => {
   if ($('mode').value === 'sampled' && Number($('shots').value) === DEFAULT.shots)
@@ -508,7 +553,8 @@ $('reset').addEventListener('click', () => {
   setSampling();
   if ($('mode').value === 'sampled') $('shots').value = 125000;
   $('control').value = 'analysis_mrad';
-  $('view').value = 'Y';
+  $('view').value = 'contrast';
+  resetProbe();
   $('run-note').value = '';
   $('run-name').value = MODES[$('mode').value];
   runFromForm();
@@ -602,7 +648,7 @@ async function library() {
       try {
         btn.disabled = true;
         await openShared(filename);
-        $('settings-title').scrollIntoView({ block: 'start' });
+        $('plot-title').focus();
       } catch (e) {
         message('save-status', 'Could not open ' + filename + '. ' + e.message);
       } finally {

@@ -2,6 +2,8 @@
 
 **At 1.25 kHz, sweeping the analysis phase gives almost no fringe in the pooled shots. Has the ion lost its coherence?** Prepare a spin along +X, allow 200 µs of free evolution and log one bit per shot. A fair coin selects ordinary Ramsey (I) or Ramsey bracketed by π pulses (X). Predict what happens to the fringe when you sort by the bit. Which analysis phase would you measure first? [Post a prediction or sketch in issue #2](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/2).
 
+[Test your prediction in the simulator](https://uwarring82.github.io/from-hahn-to-twirling-in-60-seconds/simulator.html). Use **Sort by sequence** at ¼ turn, then try ½ turn. Can both groups have almost zero Y and still point in the same direction?
+
 <details>
 <summary>Compare your prediction with the finite-pulse model</summary>
 

@@ -1,5 +1,5 @@
 const NS = 'http://www.w3.org/2000/svg';
-const COLOURS = ['#9de2b2', '#ffad7e', '#a6cafe', '#e2d982'];
+const COLOURS = ['#9de2b2', '#ffad7e'];
 
 function svg(tag, attrs, content) {
   const node = document.createElementNS(NS, tag);
@@ -13,33 +13,28 @@ function tick(n) {
   return String(Number(n.toPrecision(3)));
 }
 
-export function paintChart(chart, legend, run, result) {
+export function paintChart(chart, legend, run, result, probe, selectPoint) {
   const { mode, view } = run,
     { rows } = result,
     sweep = mode === 'sweep',
     sampled = mode === 'sampled',
     waits = mode === 'waits' || sampled;
-  const w = Math.max(300, Math.round(chart.getBoundingClientRect().width)),
+  const w = Math.max(265, Math.round(chart.getBoundingClientRect().width)),
     h = w < 450 ? 225 : 255;
-  const left = w < 450 ? 45 : 59,
-    right = w - 16,
+  const left = w < 450 && sweep ? 45 : 59,
+    right = w - 29,
     top = 24,
     bottom = h - 39;
   chart.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const traces = sweep
-    ? [
-        ['Branch I', 7],
-        ['Branch X', 10],
-        ['Hahn echo', 1],
-        ['Pooled twirl', 4],
-      ]
+    ? probe.visible
     : [
-        ['Phase-cycled Ramsey', 1],
-        ['Tagged I/X', 3],
+        { name: 'Phase-cycled Ramsey', col: 1, colour: COLOURS[0], dash: '' },
+        { name: 'Tagged I/X', col: 3, colour: COLOURS[1], dash: '9 4' },
       ];
   const scale = sweep && rows.at(-1)[0] >= 1000 ? 1000 : 1;
   const xx = rows.map((r) => r[0] / scale);
-  const values = traces.map(([, i]) =>
+  const values = traces.map(({ col: i }) =>
     rows.map((r) =>
       sweep && view === 'contrast' ? Math.hypot(r[i], r[i + 1]) : r[i + (sweep && view === 'Y' ? 1 : 0)],
     ),
@@ -49,7 +44,7 @@ export function paintChart(chart, legend, run, result) {
   if (!sweep) {
     const lows = [],
       highs = [];
-    traces.forEach(([, col], j) =>
+    traces.forEach(({ col }, j) =>
       rows.forEach((r, i) => {
         lows.push(values[j][i] - r[col + 1]);
         highs.push(values[j][i] + r[col + 1]);
@@ -118,16 +113,21 @@ export function paintChart(chart, legend, run, result) {
     line(left, y(v), right, y(v), Math.abs(v) < 1e-10 ? '#789587' : '#304d44');
     label(left - 7, y(v) + 3.5, tick(v), { 'text-anchor': 'end' });
   }
-  label(
-    left,
-    top - 10,
-    sampled ? 'Synthetic · seed ' + run.sampling.seed + ' · ' + axisTitle : axisTitle,
-    { 'font-size': 11, fill: '#d7e8d9' },
-  );
+  label(left, top - 10, axisTitle, { 'font-size': 11, fill: '#d7e8d9' });
   label((left + right) / 2, h - 3, xTitle, { 'text-anchor': 'middle', fill: '#d7e8d9' });
-  if (sweep) line(x(xx[50]), top, x(xx[50]), bottom, '#91a89b', { 'stroke-dasharray': '3 5' });
-  traces.forEach(([, col], j) => {
-    const colour = COLOURS[j];
+  chart.onclick = null;
+  if (sweep) {
+    const px = x(xx[probe.index]);
+    line(px, top, px, bottom, '#f2f6ec', { 'stroke-dasharray': '3 4' });
+    chart.onclick = (event) => {
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+        chart.getScreenCTM().inverse(),
+      );
+      const fraction = Math.max(0, Math.min(1, (point.x - left) / (right - left)));
+      selectPoint(Math.round(fraction * (rows.length - 1)));
+    };
+  }
+  traces.forEach(({ col, colour, dash }, j) => {
     const d = xx
       .map((v, i) => (i ? 'L' : 'M') + x(v).toFixed(2) + ' ' + y(values[j][i]).toFixed(2))
       .join(' ');
@@ -136,12 +136,23 @@ export function paintChart(chart, legend, run, result) {
         d,
         fill: 'none',
         stroke: colour,
-        'stroke-width': j > 1 ? 1.8 : 2.5,
-        'stroke-dasharray': sweep && j === 2 ? '7 4' : sweep && j === 3 ? '2 4' : 'none',
+        'stroke-width': 2.5,
+        'stroke-dasharray': dash || 'none',
         'stroke-linejoin': 'round',
       }),
     );
-    if (!sweep)
+    if (sweep) {
+      nodes.push(
+        svg('circle', {
+          cx: x(xx[probe.index]),
+          cy: y(values[j][probe.index]),
+          r: 4,
+          fill: colour,
+          stroke: '#122c28',
+          'stroke-width': 1.5,
+        }),
+      );
+    } else
       rows.forEach((r, i) => {
         const px = x(xx[i]),
           v = values[j][i],
@@ -175,15 +186,29 @@ export function paintChart(chart, legend, run, result) {
   });
   chart.replaceChildren(...nodes);
   legend.replaceChildren(
-    ...traces.map(([name], j) => {
+    ...traces.map(({ name, colour, dash }, j) => {
       const item = document.createElement('span'),
-        swatch = document.createElement('i');
-      swatch.style.borderColor = COLOURS[j];
-      if (sweep && j >= 2) swatch.style.borderTopStyle = j === 2 ? 'dashed' : 'dotted';
+        swatch = svg('svg', { width: 35, height: 8, 'aria-hidden': 'true' });
+      swatch.append(
+        svg('line', {
+          y1: 4,
+          y2: 4,
+          x2: 35,
+          stroke: colour,
+          'stroke-width': 3,
+          'stroke-dasharray': dash || 'none',
+        }),
+      );
       item.append(swatch, name);
+      if (sweep) item.append(' ' + values[j][probe.index].toFixed(4).replace('-', '−'));
       return item;
     }),
   );
+  if (sweep) {
+    const cursor = document.createElement('b');
+    cursor.textContent = probe.freq;
+    legend.prepend(cursor);
+  }
   if (sampled) {
     const item = document.createElement('span');
     item.textContent = '○ Synthetic counts · lines and bars show the drift-free prediction ±1 SE';
