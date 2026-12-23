@@ -8,13 +8,17 @@ All notable changes to this repository are recorded here. The format follows [Ke
 
 - Linked the related project [Signals in Darkness](https://github.com/uwarring82/signals-in-darkness) from the README, the CodeMeta record and the two magnesium tests, and added a [review note on sequential hypothesis testing](reviews/2026-12-11-sequential-testing.md).
 
+- Added a design study, [Which light did the ion scatter?](mg25-photon-tag.md), with `mg25_photon_tag.py` and `test_mg25_photon_tag.py`. A superposition of \|3,+3⟩ and \|2,0⟩, an echo and two readout windows record both the lost phase and the landing place of one ion. In the model, with assumed errors and photons in 5% of the shots, "dark twice" was a D1 photon in 63% of cases. A BDx photon cannot be certified in a single shot. These are predictions, not measurements.
+
+- Escaped the vertical bars of state names in the magnesium pages. The website had shown some of these paragraphs as tables.
+
 - Stabilised long-fluence depumping scans and added the D2 π-to-cycling frequency interval to the per-session calibration record and workbench.
 
 - Added twelve-state optical pumping, first-event probability matching, local field and detuning sensitivities, depumping calibration budgets and sequence-specific session audits to the [magnesium workbench](research/index.html).
 
 - Added the [research workbench](research/index.html), finite-field weak-probe population model, independent fluorescence-template fit and [per-experiment calibration workflow](mg25-calibration.md).
 
-- Added `mg25_levels.py` and `test_mg25_levels.py` (eight checks, pure Python). They give exact ²⁵Mg⁺ line strengths and decay branching and a first-order transfer estimate for the scattering benchmark. A [lab note](lab-notes/2026-12-02-mg25-red-transition.md) proposes σ⁺ D1 on F = 2 → F′ = 3 with r = |2,+2⟩ and direct F = 3 readout.
+- Added `mg25_levels.py` and `test_mg25_levels.py` (eight checks, pure Python). They give exact ²⁵Mg⁺ line strengths and decay branching and a first-order transfer estimate for the scattering benchmark. A [lab note](lab-notes/2026-12-02-mg25-red-transition.md) proposes σ⁺ D1 on F = 2 → F′ = 3 with r = \|2,+2⟩ and direct F = 3 readout.
 - Added `arm_estimates` to `frame_schedule.py`. In a complete eight-shot Thue–Morse block the tagged difference cancels a common offset through quadratic order and retains the mean signed response. The pooled mean cancels the signed response through quadratic order and retains the mean offset. The [frame-schedule lab note](lab-notes/2026-12-02-frame-schedules.md#which-drift-each-arm-rejects-added-after-review-2-december-2026) and `TEAM.md` state this mirror symmetry.
 - Added [lab notes](lab-notes/README.md): dated records of the discussion behind the echo–twirl relation, of a comparison between processing and sensing, and of the choice of frame schedule.
 - Added `frame_schedule.py` and `test_frame_schedule.py` (sixteen checks). The generator writes Thue–Morse (Prouhet) frame schedules for two or more twirl types, with a random relabelling per block. The checks cover drift cancellation, balance, the timing leak from unequal cycle lengths, and the variance penalties of a fair coin.

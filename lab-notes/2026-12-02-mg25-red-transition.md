@@ -8,11 +8,11 @@ The proposal's first review question asks which red transition and microwave map
 
 ## Proposal
 
-**Use σ⁺ D1 light resonant with S₁/₂ F = 2 → P₁/₂ F′ = 3. Take r = |2,+2⟩, the microwave partner of b = |3,+3⟩. Use transfer into the F = 3 manifold as the population observable ℓ.** Direct fluorescence is the simplest candidate if both red decay products give a calibrated bright response in the chosen detection window.
+**Use σ⁺ D1 light resonant with S₁/₂ F = 2 → P₁/₂ F′ = 3. Take r = \|2,+2⟩, the microwave partner of b = \|3,+3⟩. Use transfer into the F = 3 manifold as the population observable ℓ.** Direct fluorescence is the simplest candidate if both red decay products give a calibrated bright response in the chosen detection window.
 
 ## Angular factors
 
-`mg25_levels.py` computes exact zero-field angular factors in the coupled |F,m⟩ basis using 3j and 6j symbols. At the working bias, hyperfine mixing can modify rates and branching. I = 5/2 and the reduced dipole element is set to 1 per line. Two tests check sum rules: the total strength from every ground state is the same, and so is the total decay from every excited state.
+`mg25_levels.py` computes exact zero-field angular factors in the coupled \|F,m⟩ basis using 3j and 6j symbols. At the working bias, hyperfine mixing can modify rates and branching. I = 5/2 and the reduced dipole element is set to 1 per line. Two tests check sum rules: the total strength from every ground state is the same, and so is the total decay from every excited state.
 
 | σ⁺ transition | Relative strength | Role |
 |---|---:|---|
@@ -33,7 +33,7 @@ The proposal's first review question asks which red transition and microwave map
 - 4/9 of emissions move the ion from dark F = 2 into bright F = 3;
 - r and b are the existing stretch-state microwave pair.
 
-The F = 3 route makes r itself bright, so it needs extra mapping, and preparing |3,+1⟩ needs further radio-frequency or microwave steps.
+The F = 3 route makes r itself bright, so it needs extra mapping, and preparing \|3,+1⟩ needs further radio-frequency or microwave steps.
 
 ## First estimate
 
@@ -60,12 +60,12 @@ For prepared b in ideal σ⁺ light, zero emissions and one or more cycling BDx 
 
 ## Calibration quantities exposed
 
-- **BDx polarisation impurity.** A π or σ⁻ component excites P₃/₂ F′ = 3 off resonance and depumps b into F = 2 (|3′,+3′⟩ decays to |2,+2⟩ with 4/9). This is a possible population signal from prepared b. Its size requires the polarization and level detunings. The ideal BDx column above describes prepared r.
-- **Red polarisation impurity and the second decay product.** Mapping |3,+2⟩ into F = 2 before readout separates the two red decay products, expected 3 : 1. This checks the branching and the red polarisation. It needs resolved microwave transitions at the operating bias. The 0.58 mT value is the field in Clos et al.
-- **Ground-state readout.** Measure the bright-count distributions separately for |2,+2⟩, |3,+3⟩ and |3,+2⟩ at the chosen fluorescence duration. The common F = 3 efficiency used above assumes both upper-manifold populations are read with the same fidelity. Dark-to-bright errors dominate the predicted BDx bright fraction for the illustrated settings.
+- **BDx polarisation impurity.** A π or σ⁻ component excites P₃/₂ F′ = 3 off resonance and depumps b into F = 2 (\|3′,+3′⟩ decays to \|2,+2⟩ with 4/9). This is a possible population signal from prepared b. Its size requires the polarization and level detunings. The ideal BDx column above describes prepared r.
+- **Red polarisation impurity and the second decay product.** Mapping \|3,+2⟩ into F = 2 before readout separates the two red decay products, expected 3 : 1. This checks the branching and the red polarisation. It needs resolved microwave transitions at the operating bias. The 0.58 mT value is the field in Clos et al.
+- **Ground-state readout.** Measure the bright-count distributions separately for \|2,+2⟩, \|3,+3⟩ and \|3,+2⟩ at the chosen fluorescence duration. The common F = 3 efficiency used above assumes both upper-manifold populations are read with the same fidelity. Dark-to-bright errors dominate the predicted BDx bright fraction for the illustrated settings.
 
 ## Open
 
 - **Beam assignment.** Confirm on the apparatus which beam is σ⁺ D1 on F = 2 → F′ = 3, with its detuning, polarisation purity and intensity.
-- **Repeated scattering.** Extend the estimate beyond single scattering. Red light that returns r to |2,+2⟩ (5/9) can scatter again, and |3,+2⟩ is off resonance for it.
+- **Repeated scattering.** Extend the estimate beyond single scattering. Red light that returns r to \|2,+2⟩ (5/9) can scatter again, and \|3,+2⟩ is off resonance for it.
 - **Matched exposures.** Decide whether exposures should be matched on the superposition (as now) or on the prepared state that each beam actually addresses.

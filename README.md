@@ -50,7 +50,7 @@ With Python 3.9 or later, NumPy and Matplotlib installed (`pip install -r requir
 
 To reproduce the sensing note’s terminal-phase injection, run `python echo_twirl.py --analysis-phase 0.020 --no-figure --outdir build/phase20`. The argument is an additive phase in radians. To step the closing π-pulse axis, use `--mirror-phase 0.020` instead. Run `python sensing_pilot.py` for the [injection-free wait scan and shot budget](twirling-in-sensing.md#the-one-shift-bias-measurement). The [sensing note](twirling-in-sensing.md) gives the comparison with ordinary phase-cycled Ramsey and the counting thresholds.
 
-[White-paper proposal · Can one ²⁵Mg⁺ ion tell which probe scattered?](mg25-scattering-benchmark.md) suggests a blind comparison of BDx and D1 repumper scattering with echo and population readout. [Comment on the proposal](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/17).
+[White-paper proposal · Can one ²⁵Mg⁺ ion tell which probe scattered?](mg25-scattering-benchmark.md) suggests a blind comparison of BDx and D1 repumper scattering with echo and population readout. [Which light did the ion scatter?](mg25-photon-tag.md) works out one sequence that can tag a D1 photon in a single shot (model prediction, not a measurement). [Comment on the proposal](https://github.com/uwarring82/from-hahn-to-twirling-in-60-seconds/issues/17).
 
 ### Save and share a simulation
 
