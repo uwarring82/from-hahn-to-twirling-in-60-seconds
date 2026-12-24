@@ -19,7 +19,7 @@ The first-order equivalence and the contrast between probabilistic and coherent 
 
 H is the free-evolution Hamiltonian (ℏ = 1, angular frequencies). For a finite control group G acting by conjugation, write H_g = g†Hg. Let L(A) = −i[A, ·] and, for Hermitian A, D[A] = A · A − ½{A², ·}. The invariant part is the group average
 
-H̄ = |G|⁻¹ Σ_g H_g,
+H̄ = \|G\|⁻¹ Σ_g H_g,
 
 Zanardi’s projection of H onto the operators that commute with G. [Zanardi, 1999](https://doi.org/10.1016/S0375-9601%2899%2900365-5) The projected-out parts are Δ_g = H_g − H̄, and Σ_g Δ_g = 0.
 
@@ -29,11 +29,11 @@ The repository’s Ramsey example uses G = {I, X}, H = (εX + δZ)/2 with a tran
 
 **Twirl.** One uniformly drawn frame g for the whole interval T, the frame undone before readout, outcomes pooled:
 
-𝒯(T) = |G|⁻¹ Σ_g exp(T L(H_g)) = exp[T L(H̄) + T² ⟨D[Δ_g]⟩ + C₃ + O(T⁴)],
+𝒯(T) = \|G\|⁻¹ Σ_g exp(T L(H_g)) = exp[T L(H̄) + T² ⟨D[Δ_g]⟩ + C₃ + O(T⁴)],
 
 C₃ = (T³/6) ⟨L(Δ_g)³⟩ − (T³/12) ⟨[L(Δ_g), [L(Δ_g), L(H̄)]]⟩,
 
-where ⟨·⟩ is the average over g. The second-order term follows from the identity L(Δ)² = 2D[Δ] for Hermitian Δ: the second cumulant of the generator, (T²/2)(⟨L_g²⟩ − L̄²), equals T²⟨D[Δ_g]⟩ exactly. For {I, X}, the two deviations are opposites, so the cubic moment vanishes. The double commutator can survive when H̄ and Δ_g do not commute. For pure detuning under {I, X}, the pooled channel is even in T. The full single-qubit Pauli orbit of a generic field has four axes related by two sign flips each. Its cubic Liouvillian moment still vanishes: on Bloch vectors each generator is a cross-product matrix with L³ = −|ω|²L, all four frequencies have the same magnitude, and the mean generator is zero.
+where ⟨·⟩ is the average over g. The second-order term follows from the identity L(Δ)² = 2D[Δ] for Hermitian Δ: the second cumulant of the generator, (T²/2)(⟨L_g²⟩ − L̄²), equals T²⟨D[Δ_g]⟩ exactly. For {I, X}, the two deviations are opposites, so the cubic moment vanishes. The double commutator can survive when H̄ and Δ_g do not commute. For pure detuning under {I, X}, the pooled channel is even in T. The full single-qubit Pauli orbit of a generic field has four axes related by two sign flips each. Its cubic Liouvillian moment still vanishes: on Bloch vectors each generator is a cross-product matrix with L³ = −\|ω\|²L, all four frequencies have the same magnitude, and the mean generator is zero.
 
 **Echo.** Each frame once, for τ = T/n, in the order g₁, …, g_n:
 
@@ -63,7 +63,7 @@ K₂ is Hermitian, so the correction is a rotation. This is the first correction
 
 4. **Mixing the echo order is a twirl over orderings.** An equal mixture of the two echo orders removes K₂ from the pooled channel. The remaining deviation from the first-order evolution is O(T³). This is the two-term case of randomised product formulas, where averaging the forward and reverse orderings cancels the second-order commutator term. [Zhang, 2012](https://doi.org/10.1007/978-3-642-27440-4_42) · [Childs, Ostrander and Su, 2019](https://doi.org/10.22331/q-2019-09-02-182) The commutator has not vanished. It has moved into a dissipator of order (εδT²)², as in step 1: the pooled Bloch vector shortens by θ²/2 with θ = εδT²/4. This is the loss already posed as a question in [TEAM.md](TEAM.md) (“Can we resolve a tilt after randomising its sign?”). The expansion identifies it as the second cumulant of the order-signed rotation.
 
-5. **Between the two: random segments.** Draw an independent frame for each of n segments in one shot. The average channel is 𝒯(T/n)ⁿ = exp[T L(H̄) + (T²/n)⟨D[Δ_g]⟩ + …]. The dissipator shrinks as 1/n. For a pure detuning the pooled coherence is cos(φ/n)ⁿ → exp(−φ²/2n). That is a decay rate ∝ δ²τ for segment length τ = T/n, the fast-modulation form of motional narrowing. [Anderson, 1954](https://doi.org/10.1143/JPSJ.9.316) · [Kubo, 1954](https://www.jstage.jst.go.jp/article/jpsj1946/9/6/9_6_935/_article/-char/en) The case n = 1 is the twirl, and the family is the random decoupling of Viola and Knill. [Viola and Knill, 2005](https://doi.org/10.1103/PhysRevLett.94.060502) The echo is not the large-n limit of this family. It is the balanced version at n = |G|: each frame is used for exactly T/|G|, so the sum of the Δ_g contributions is zero in every shot rather than only on average. Only the ordering term survives.
+5. **Between the two: random segments.** Draw an independent frame for each of n segments in one shot. The average channel is 𝒯(T/n)ⁿ = exp[T L(H̄) + (T²/n)⟨D[Δ_g]⟩ + …]. The dissipator shrinks as 1/n. For a pure detuning the pooled coherence is cos(φ/n)ⁿ → exp(−φ²/2n). That is a decay rate ∝ δ²τ for segment length τ = T/n, the fast-modulation form of motional narrowing. [Anderson, 1954](https://doi.org/10.1143/JPSJ.9.316) · [Kubo, 1954](https://www.jstage.jst.go.jp/article/jpsj1946/9/6/9_6_935/_article/-char/en) The case n = 1 is the twirl, and the family is the random decoupling of Viola and Knill. [Viola and Knill, 2005](https://doi.org/10.1103/PhysRevLett.94.060502) The echo is not the large-n limit of this family. It is the balanced version at n = \|G\|: each frame is used for exactly T/\|G\|, so the sum of the Δ_g contributions is zero in every shot rather than only on average. Only the ordering term survives.
 
 A statistical reading, offered as an analogy rather than a theorem: the twirl samples group elements with replacement across shots, and the echo stratifies them within one shot, as antithetic sampling pairs +x with −x. Stratification removes the variance, and ordering is the price.
 
